@@ -317,22 +317,23 @@ html[data-revamp] .foot-menu a:hover { text-decoration: none; }
   html[data-revamp] .menu > ul > li > a::after, html[data-revamp] .menu-btn::after, html[data-revamp] .foot-menu a::after { transition: none; }
 }
 
-/* 13. Sections arrive as they are scrolled to (js/revamp.js marks them): a fade and a 24 px rise over 600 ms, 120 ms
-   between neighbours. Nothing is hidden unless the script runs and the reader has not asked for less motion. */
+/* 13. Sections arrive as they are scrolled to (js/revamp.js marks them): a fade, a 32 px rise and a slight turn up from
+   lying back (7 degrees, seen from 1200 px) over 700 ms, 120 ms between neighbours. Nothing is hidden unless the script runs and the reader has not asked for less motion. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-revamp] .rv-reveal { opacity: 0; transform: translateY(24px); }
-  html[data-revamp] .rv-reveal.rv-in { opacity: 1; transform: none; transition: opacity 600ms var(--ease-calm) var(--rv-d, 0ms), transform 600ms var(--ease-calm) var(--rv-d, 0ms); }
+  html[data-revamp] .rv-reveal { opacity: 0; transform: perspective(1200px) translateY(32px) rotateX(7deg); transform-origin: 50% 100%; }
+  html[data-revamp] .rv-reveal.rv-in { opacity: 1; transform: perspective(1200px) translateY(0) rotateX(0deg); transition: opacity 700ms var(--ease-calm) var(--rv-d, 0ms), transform 700ms var(--ease-calm) var(--rv-d, 0ms); }
 }
-/* A photograph behind its frame drifts a little slower than the page (at most 32 px either way), where the browser can
-   tie an animation to the scroll with no script. */
+/* A photograph behind its frame drifts slower than the page, where the browser can tie an animation to the scroll with
+   no script. The drift is 7% of the photograph's own height either way and the photograph is held 16% larger, so its
+   edge never shows inside the frame, on a tall frame or a short one. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html[data-revamp] .gl-photo, html[data-revamp] .why-photo img, html[data-revamp] .faq-photo img, html[data-revamp] .proof-figure img, html[data-revamp] .meet-photo img {
-      scale: 1.12; animation: rv-parallax linear both; animation-timeline: view(); animation-range: entry 0% exit 100%;
+    html[data-revamp] .gl-photo, html[data-revamp] .why-photo img, html[data-revamp] .faq-photo img, html[data-revamp] .proof-figure img, html[data-revamp] .meet-photo img, html[data-revamp] .close-frame img {
+      scale: 1.16; will-change: translate; animation: rv-parallax linear both; animation-timeline: view(); animation-range: entry 0% exit 100%;
     }
     html[data-revamp] .gl-stage:hover .gl-photo, html[data-revamp] .why-photo:hover img, html[data-revamp] .faq-photo:hover img,
-    html[data-revamp] .proof-figure:hover img, html[data-revamp] .meet-photo:hover img { scale: 1.18; }
-    @keyframes rv-parallax { from { translate: 0 -32px; } to { translate: 0 32px; } }
+    html[data-revamp] .proof-figure:hover img, html[data-revamp] .meet-photo:hover img { scale: 1.21; }
+    @keyframes rv-parallax { from { translate: 0 -7%; } to { translate: 0 7%; } }
   }
 }
 
@@ -381,3 +382,34 @@ html[data-revamp] .rv-reel-row img { display: block; width: 100%; height: 100%; 
    opens below them, so the lower half of the band keeps one axis. */
 html[data-revamp] .how-home .fail-line, html[data-revamp] .how-home .how-game { text-align: center; }
 html[data-revamp] .how-home .how-game .game-line { margin-left: auto; margin-right: auto; }
+
+/* 18. Depth (December 5, 2026). Three things, each only for a reader who has not asked for less motion.
+   a. Cards turn toward the pointer (js/revamp.js sets the two angles, at most 6 degrees), seen from 900 px, and the
+      drawing inside a tile stands 28 px forward of its card. Mouse only.
+   b. The first screen has layers: as it is scrolled away its words rise faster than the photograph and fade, and the
+      Audit card rises a little. The photograph itself is not moved, so its traffic stays on its road.
+   c. The big number drifts against its line, and the two rows of the reel lean away from each other (3 degrees).
+   The turn uses transform, the lift of section 11 uses translate, and the layers use translate and opacity, so none of
+   them overwrites another. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html[data-revamp] .rv-3d { transform-style: preserve-3d; transition: transform 500ms var(--ease-spring), translate 280ms var(--ease-calm), box-shadow 280ms var(--ease-calm), border-color 280ms var(--ease-calm); }
+  html[data-revamp] .rv-3d.rv-turn:not(.rv-reveal) { transform: perspective(900px) rotateX(var(--rv-tx, 0deg)) rotateY(var(--rv-ty, 0deg)); transition-duration: 120ms, 280ms, 280ms, 280ms; transition-timing-function: linear, var(--ease-calm), var(--ease-calm), var(--ease-calm); }
+  html[data-revamp] .three-tile.rv-3d > svg, html[data-revamp] .hw-tiles li.rv-3d > svg { transition: transform 500ms var(--ease-spring); }
+  html[data-revamp] .three-tile.rv-3d.rv-turn > svg, html[data-revamp] .hw-tiles li.rv-3d.rv-turn > svg { transform: translateZ(28px); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-revamp] .hero:not(.hero--inner) { view-timeline: --rv-hero block; }
+    html[data-revamp] .hero:not(.hero--inner) .hero-words > * { animation: rv-layer-words linear both; animation-timeline: --rv-hero; animation-range: exit 0% exit 85%; }
+    html[data-revamp] .hero:not(.hero--inner) .hero-card { animation: rv-layer-card linear both; animation-timeline: --rv-hero; animation-range: exit 0% exit 100%; }
+    @keyframes rv-layer-words { from { translate: 0 0; opacity: 1; } to { translate: 0 -72px; opacity: 0; } }
+    @keyframes rv-layer-card { from { translate: 0 0; } to { translate: 0 -36px; } }
+    html[data-revamp] .proof-words .big { animation: rv-layer-big linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+    @keyframes rv-layer-big { from { translate: 0 20px; } to { translate: 0 -20px; } }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 641px) {
+  html[data-revamp] .rv-reel { perspective: 1400px; }
+  html[data-revamp] .rv-reel-row:nth-of-type(1) { rotate: x 3deg; transform-origin: 50% 100%; }
+  html[data-revamp] .rv-reel-row:nth-of-type(2) { rotate: x -3deg; transform-origin: 50% 0%; }
+}

@@ -223,10 +223,12 @@
      a touch, the keyboard and the scroll bar are left to the browser, and so is a wheel over a part that scrolls on its
      own, a wheel with Ctrl held (zoom), and every reader who asks for less motion. */
   if (!still && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    var to = 0, at = 0, last = -1, gliding = false;
-    var glide = function () {
+    var to = 0, at = 0, last = -1, gliding = false, then = 0;
+    var glide = function (now) {
       if (Math.abs(window.pageYOffset - last) > 3) { gliding = false; return; } /* the reader moved it another way */
-      at += (to - at) * 0.14;
+      /* the same pace on a 60 Hz and a 144 Hz screen: the step follows the time since the last frame */
+      var dt = then ? Math.min(now - then, 50) : 16.7; then = now;
+      at += (to - at) * (1 - Math.exp(-dt / 125));
       if (Math.abs(to - at) < 0.5) at = to;
       window.scrollTo({ top: at, behavior: "instant" }); last = Math.round(at);
       if (at !== to) requestAnimationFrame(glide); else gliding = false;
@@ -246,7 +248,7 @@
       var room = doc.scrollHeight - window.innerHeight;
       if (!gliding) { at = to = window.pageYOffset; }
       to = Math.max(0, Math.min(room, to + dy));
-      if (!gliding && to !== at) { gliding = true; last = Math.round(at); requestAnimationFrame(glide); }
+      if (!gliding && to !== at) { gliding = true; then = 0; last = Math.round(at); requestAnimationFrame(glide); }
     }, { passive: false });
   }
 
@@ -268,4 +270,35 @@
     }, { threshold: 0.6 });
     io.observe(n);
   });
+})();
+
+/* Depth: a card turns a little toward the pointer (at most 6 degrees), on a device with a mouse only and never for a
+   reader who asks for less motion. What it reads: the pointer's place over a card. What it writes: the classes "rv-3d"
+   and "rv-turn" and --rv-tx and --rv-ty on that card (css/revamp.css section 18 does the turning). One listener on the
+   page serves every card; a card is measured once as the pointer enters it. It keeps nothing and sends nothing. */
+(function () {
+  "use strict";
+  var mq = window.matchMedia;
+  if (!mq || mq("(prefers-reduced-motion: reduce)").matches || !mq("(hover: hover) and (pointer: fine)").matches) return;
+  var CARDS = ".three-tile, .cards > .card, .road-card, .hw-tiles li, .svc-card, .tile, .moment, .marks-card";
+  [].forEach.call(document.querySelectorAll(CARDS), function (c) { c.classList.add("rv-3d"); });
+  var cur = null, box = null, px = 0, py = 0, queued = false;
+  function paint() {
+    queued = false; if (!cur || !box) return;
+    var x = ((px - box.left) / box.width - 0.5) * 2, y = ((py - box.top) / box.height - 0.5) * 2;
+    /* a wide card turns less, so its far edge does not swing */
+    var max = Math.max(2.5, Math.min(6, 1800 / box.width));
+    cur.style.setProperty("--rv-tx", (-y * max).toFixed(2) + "deg");
+    cur.style.setProperty("--rv-ty", (x * max).toFixed(2) + "deg");
+  }
+  function leave() { if (cur) { cur.classList.remove("rv-turn"); cur = null; box = null; } }
+  document.addEventListener("pointermove", function (e) {
+    var c = e.target && e.target.closest ? e.target.closest(".rv-3d") : null;
+    if (c !== cur) { leave(); if (c) { cur = c; c.classList.add("rv-turn"); box = c.getBoundingClientRect(); } }
+    if (!cur) return;
+    px = e.clientX; py = e.clientY;
+    if (!queued) { queued = true; requestAnimationFrame(paint); }
+  }, { passive: true });
+  document.addEventListener("pointerleave", leave);
+  window.addEventListener("scroll", function () { if (cur) box = cur.getBoundingClientRect(); }, { passive: true });
 })();
