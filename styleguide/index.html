@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-revamp>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Styleguide | Prime Trucking Compliance</title>
+<!-- The styleguide of the "Peace of Mind" revamp. Not in the menu or the foot; noindex. It always shows the new look
+     (data-revamp is set on <html>), and it uses the site's own stylesheets, so what you see here is what a page gets.
+     It grows with each revamp commit: sections marked "to come" wait on an audit decision. -->
+<link rel="preload" as="font" type="font/woff2" href="../css/fonts/plus-jakarta-sans-latin.woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/colours.css">
+<link rel="stylesheet" href="../css/motion.css">
+<link rel="stylesheet" href="../css/home.css">
+<link rel="stylesheet" href="../css/revamp.css">
+<style>
+  .sg { padding: 56px 0 96px; }
+  .sg h1 { font-size: 39px; line-height: 1.1; margin-bottom: 8px; }
+  .sg h2 { font-size: 25px; margin: 64px 0 8px; padding-top: 24px; border-top: 1px solid var(--color-rule-strong); }
+  .sg .note { color: var(--color-quiet); font-size: 16px; max-width: 68ch; margin-bottom: 24px; }
+  .sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+  .sg-swatches li { background: var(--color-card); border: 1px solid var(--color-rule-strong); border-radius: 16px; overflow: hidden; font-size: 14px; }
+  .sg-chip { display: flex; align-items: flex-end; height: 96px; padding: 12px; font-weight: 600; }
+  .sg-swatches p { padding: 10px 12px 12px; color: var(--color-body); }
+  .sg-swatches code { display: block; color: var(--color-ink); font-weight: 600; }
+  .sg-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .sg-dark { background: var(--color-navy); padding: 24px; border-radius: 20px; }
+  .sg-table { border-collapse: collapse; font-size: 15px; }
+  .sg-table th, .sg-table td { text-align: left; padding: 8px 20px 8px 0; border-bottom: 1px solid var(--color-rule-strong); }
+  .sg-kb { width: min(100%, 480px); aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; margin: 0; }
+  .sg-kb img { width: 100%; height: 100%; object-fit: cover; }
+  @media (prefers-reduced-motion: no-preference) { .sg-kb img { animation: rv-kenburns 20s ease-in-out infinite alternate; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<main id="main" class="wrap sg">
+  <h1>Styleguide</h1>
+  <p class="note">The "Peace of Mind" revamp, as built so far. The same rules reach a page with <code>?revamp=1</code> in its address.</p>
+
+  <h2>Colour</h2>
+  <p class="note">Ratios are against the fog ground unless a pair is named. AA asks 4.5:1 for text and 3:1 for large text and marks.</p>
+  <ul class="sg-swatches">
+    <li><span class="sg-chip" style="background:#0F1A2A;color:#fff">Ink</span><p><code>--color-ink #0F1A2A</code>Primary text. 16.1:1</p></li>
+    <li><span class="sg-chip" style="background:#1E2D44;color:#fff">Navy</span><p><code>--color-navy #1E2D44</code>Primary buttons. White on it 13.9:1</p></li>
+    <li><span class="sg-chip" style="background:#2A3B55;color:#fff">Navy soft</span><p><code>--color-navy-soft #2A3B55</code>Hover. White on it 11.3:1</p></li>
+    <li><span class="sg-chip" style="background:#2B394C;color:#fff">Body</span><p><code>--color-body #2B394C</code>Running text. 9.9:1 on mist</p></li>
+    <li><span class="sg-chip" style="background:#55606F;color:#fff">Quiet</span><p><code>--color-quiet #55606F</code>Secondary text. 5.9:1</p></li>
+    <li><span class="sg-chip" style="background:#F5F6F3;color:#0F1A2A">Fog</span><p><code>--color-fog #F5F6F3</code>Page ground</p></li>
+    <li><span class="sg-chip" style="background:#E8ECEE;color:#0F1A2A">Mist</span><p><code>--color-mist #E8ECEE</code>Tinted bands</p></li>
+    <li><span class="sg-chip" style="background:#F6CB15;color:#0F1A2A">Yellow</span><p><code>--color-amber #F6CB15</code>A fill under ink words only. Ink on it 11.2:1. Never text on a light ground (2.7:1)</p></li>
+    <li><span class="sg-chip" style="background:#E3B90A;color:#0F1A2A">Yellow pressed</span><p><code>--color-amber-press #E3B90A</code>Ink on it 9.3:1</p></li>
+    <li><span class="sg-chip" style="background:#FBEBA6;color:#0F1A2A">Yellow soft</span><p><code>--color-amber-soft #FBEBA6</code>Hover washes</p></li>
+    <li><span class="sg-chip" style="background:#3F6B50;color:#fff">Success</span><p><code>--color-success #3F6B50</code>Trust marks. 5.15:1 on mist</p></li>
+    <li><span class="sg-chip" style="background:#D5DBE0;color:#0F1A2A">Rule</span><p><code>--color-rule-strong #D5DBE0</code>Dividers and strokes</p></li>
+  </ul>
+
+  <h2>Buttons</h2>
+  <p class="note">Navy is the primary button. Yellow is kept for one action, the way into The Audit. Hover deepens the colour, adds a 1 px inner highlight and grows the button by 2% over 180 ms.</p>
+  <div class="sg-row">
+    <a class="btn btn-go" href="#close">Meet us</a>
+    <a class="btn btn-go" href="../audit/">Start The Audit</a>
+    <a class="btn btn-ink" href="#main">Secondary</a>
+    <a class="pill" href="#main">For 1 to 4, ask on WhatsApp</a>
+    <a class="bar-go" href="../audit/">The Audit</a>
+  </div>
+  <div class="sg-row sg-dark" style="margin-top:16px">
+    <a class="btn btn-go" href="../audit/">Start The Audit</a>
+    <a class="btn btn-line" href="#main">WhatsApp us</a>
+  </div>
+
+  <h2>Focus</h2>
+  <p class="note">Press Tab. Every control shows three thin rings: fog, yellow, navy. The navy ring carries it on light grounds; the fog and yellow rings carry it on photographs and dark panels.</p>
+  <div class="sg-row"><a class="btn btn-ink" href="#main">Tab to me</a><a href="#main">A plain link</a><button type="button" class="open-menu" style="display:inline-flex;margin:0">Menu</button></div>
+  <div class="sg-row sg-dark" style="margin-top:16px"><a class="btn btn-line" href="#main">Tab to me, on navy</a></div>
+
+  <h2>Cards</h2>
+  <div class="cards three">
+    <article class="card plan"><h3>Basic</h3><p class="size">Fleet size: 5 to 15</p><p>Your papers, audit ready.</p></article>
+    <article class="card plan"><h3>Standard</h3><p class="size">Fleet size: 15 and above</p><p>All your papers in one living place.</p></article>
+    <a class="card plan" href="#main"><h3>A card that leads to a page</h3><p class="size">Lifts on hover</p><p>Only linked cards lift.</p></a>
+  </div>
+
+  <h2>Motion</h2>
+  <p class="note">All of it stops for a reader who asks for less motion.</p>
+  <table class="sg-table">
+    <tr><th>Sample</th><th>Rule</th></tr>
+    <tr><td>Ken Burns</td><td>scale 1.00 to 1.08, 20 s, ease-in-out, back and forth</td></tr>
+    <tr><td>Pointer tilt (home, mouse only)</td><td>at most 3° / 4°, 400 ms, <code>cubic-bezier(.2,.9,.3,1)</code></td></tr>
+    <tr><td>Headline entrance</td><td>each word rises 0.6 s, 120 ms apart; the line draws once</td></tr>
+    <tr><td>Button hover</td><td>180 ms ease-out</td></tr>
+    <tr><td>Card hover</td><td>lift 4 px, shadow opens, edge tints navy, 280 ms; a photograph inside grows to 1.06 over 600 ms</td></tr>
+    <tr><td>Section reveal</td><td>fade and 24 px rise, 600 ms, 120 ms between neighbours, at 15% in view</td></tr>
+    <tr><td>Photograph parallax</td><td>at most 32 px either way, tied to the scroll with no script where the browser allows</td></tr>
+    <tr><td>Hero traffic (home)</td><td>two cut-out vehicles drive on over the crest, 18 s and 23 s cycles, transform and opacity only</td></tr>
+    <tr><td>Menu and foot links</td><td>a line draws from the left, 220 ms</td></tr>
+  </table>
+  <figure class="sg-kb" style="margin-top:24px"><img src="../photos/hero_highway_800.webp" alt="" width="800" height="533" loading="lazy"></figure>
+
+  <h2>Type</h2>
+  <p class="note">One 1.25 scale. The typeface is still Plus Jakarta Sans (audit D5 is open).</p>
+  <p style="font-size:var(--step-5);font-weight:600;color:var(--color-ink);line-height:1.1;letter-spacing:-0.02em">Step 5 · 49 px · section heading, wide</p>
+  <p style="font-size:var(--step-4);font-weight:600;color:var(--color-ink);line-height:1.15">Step 4 · 39 px</p>
+  <p style="font-size:var(--step-3);font-weight:600;color:var(--color-ink);line-height:1.2">Step 3 · 31 px · section heading, phone</p>
+  <p style="font-size:var(--step-2);font-weight:600;color:var(--color-ink)">Step 2 · 25 px</p>
+  <p style="font-size:var(--step-1);font-weight:600;color:var(--color-ink)">Step 1 · 20 px · card heading, lead paragraph</p>
+  <p style="font-size:var(--step-0)">Step 0 · 16 px · running text in cards and opened parts</p>
+  <p style="font-size:var(--step--1)">Step -1 · 14 px · tags, dates, small labels</p>
+
+  <h2>To come</h2>
+  <p class="note">Typeface (audit D5). Form fields with the sliding label (D11). The loader and page transitions (D8). Dark tokens (D7).</p>
+</main>
+</body>
+</html>

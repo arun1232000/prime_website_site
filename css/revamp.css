@@ -1,0 +1,383 @@
+/* revamp.css : the "Peace of Mind" revamp, shown only when <html> carries data-revamp (?revamp=1; see
+   tools/add_revamp_flag.py). Every rule here starts with html[data-revamp], so a page without the flag is untouched.
+   What it does, in order: 1. the colour tokens (audit D1, D2); 2. the old names pointed at the new tokens, so the
+   existing stylesheets follow without an edit; 3. surfaces that typed a colour by hand; 4. buttons (D3); 5. focus (D2);
+   6. the first screen's motion (D6). What reads it: the 18 core pages, loaded by the flag script after their own CSS.
+   All movement sits inside prefers-reduced-motion: no-preference, so a reader who asks for less motion gets none. */
+
+/* 1. Tokens */
+html[data-revamp] {
+  --color-ink: #0F1A2A;          /* primary text, the darkest surface */
+  --color-navy: #1E2D44;         /* primary brand, primary buttons */
+  --color-navy-soft: #2A3B55;    /* hover and active */
+  --color-fog: #F5F6F3;          /* page ground */
+  --color-mist: #E8ECEE;         /* tinted bands and quiet surfaces */
+  --color-card: #FFFFFF;
+  --color-amber: #F6CB15;        /* the one warm accent, the brand yellow: a fill under ink text (11.2:1), never text on a light ground */
+  --color-amber-press: #E3B90A;  /* the yellow pressed or hovered; ink on it is 9.3:1 */
+  --color-amber-soft: #FBEBA6;   /* hover washes */
+  --color-success: #3F6B50;      /* the brief's sage, a step darker: 5.15:1 on mist (the brief's #4A7A5C is 4.18:1) */
+  --color-success-soft: #E3EEE7;
+  --color-body: #2B394C;         /* running text: 9.86:1 on mist */
+  --color-quiet: #55606F;        /* secondary text: 5.89:1 on fog, 5.37:1 on mist */
+  --color-rule: rgba(15, 26, 42, 0.08);
+  --color-rule-strong: #D5DBE0;  /* a solid divider for strokes and fills that cannot take alpha */
+  --ease-spring: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --ease-calm: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* 2. The old names follow the new tokens */
+html[data-revamp], html[data-revamp] .sy, html[data-revamp] .fleet-card, html[data-revamp] .three {
+  --ground: var(--color-fog);
+  --ground-2: var(--color-mist);
+  --card: var(--color-card);
+  --ink: var(--color-ink);
+  --body: var(--color-body);
+  --quiet: var(--color-quiet);
+  --line: var(--color-rule-strong);
+  --go: var(--color-amber);
+  --go-press: var(--color-amber-press);
+  --ok: var(--color-success);
+  --ok-bg: var(--color-success-soft);
+  --shadow: 0 1px 2px rgba(15, 26, 42, 0.05), 0 8px 24px rgba(15, 26, 42, 0.08);
+  --c-ink: var(--color-ink);
+  --c-white: #FFFFFF;
+  --c-road: var(--color-amber);
+  --c-road-press: var(--color-amber-press);
+  /* the peacock line keeps its blues and greens; its yellow heart becomes amber */
+  --c-peacock: linear-gradient(90deg, #2B5BD7 0%, #19A7B8 17%, #1FA36B 33%, #F6CB15 50%, #1FA36B 67%, #19A7B8 83%, #2B5BD7 100%);
+  --c-peacock-3: 232, 211, 184;
+}
+
+/* 3. Surfaces that typed a colour by hand */
+html[data-revamp] .bar { background: rgba(245, 246, 243, 0.92); }
+html[data-revamp] .row + .row { border-top-color: var(--color-rule); }
+html[data-revamp] .audit-band .cb-frame, html[data-revamp] .foot-audit { background: var(--color-navy); }
+html[data-revamp] .turn { background: var(--color-fog); }
+html[data-revamp] .turn-warm { background: radial-gradient(60% 54% at 50% 56%, rgba(246, 203, 21, 0.22) 0%, rgba(246, 203, 21, 0.08) 50%, rgba(246, 203, 21, 0) 76%); }
+html[data-revamp] .three-h, html[data-revamp] .three-name, html[data-revamp] a.three-line .label { color: var(--color-ink); }
+/* drawings that carry a colour in the markup: the warm beige road and the old ink take the new tokens */
+html[data-revamp] .drawing [stroke="#DDD3C2"] { stroke: var(--color-rule-strong); }
+html[data-revamp] .drawing [stroke="#231F20"] { stroke: var(--color-ink); }
+html[data-revamp] .drawing [fill="#231F20"] { fill: var(--color-ink); }
+html[data-revamp] .drawing [stroke="#4F8A68"] { stroke: var(--color-success); }
+/* photographs under words: one shade, the ink token, a little deeper so the one line and the labels read (section 8) */
+html[data-revamp] .hero .hero-words.ol { background: linear-gradient(180deg, rgba(15, 26, 42, 0.52) 0%, rgba(15, 26, 42, 0.4) 50%, rgba(15, 26, 42, 0.36) 70%, rgba(15, 26, 42, 0.12) 84%, rgba(15, 26, 42, 0) 94%); }
+/* the one line and the three labels cross the road and the trees: full-strength words and a closer shadow hold them */
+html[data-revamp] .ol .one { text-shadow: 0 1px 2px rgba(15, 26, 42, 0.55), 0 2px 18px rgba(15, 26, 42, 0.6); }
+html[data-revamp] .ol .label .l { opacity: 1; }
+/* the closing photograph: its words sit over the traffic, so the shade under them is deeper and reaches higher */
+html[data-revamp] .close-words { background: linear-gradient(0deg, rgba(15, 26, 42, 0.8) 0%, rgba(15, 26, 42, 0.56) 38%, rgba(15, 26, 42, 0.16) 68%, rgba(15, 26, 42, 0) 86%); }
+html[data-revamp] .close h2 { text-shadow: 0 2px 24px rgba(15, 26, 42, 0.45); }
+/* the yellow glows of the drawings become a still, soft amber light (audit section 6: no endless filter loops) */
+html[data-revamp] .how--story .how-band { filter: drop-shadow(0 0 10px rgba(246, 203, 21, 0.45)); }
+html[data-revamp] .how--story .how-paper rect { filter: none; }
+html[data-revamp] .turn-svg .t-paper rect, html[data-revamp] .turn.armed.lit .t-paper rect { filter: none; }
+html[data-revamp] .how.play .how-band { animation: how-draw 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) 0.8s both; }
+html[data-revamp] .how--story.play .how-paper rect { animation: how-light 0.7s ease 2s both; }
+html[data-revamp] .turn.armed.lit .t-halo, html[data-revamp] .turn.armed.lit .t-band, html[data-revamp] .turn.armed.lit .t-band-name { animation: none; filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-revamp] .how.play .how-band, html[data-revamp] .how--story.play .how-paper rect { animation: none; }
+}
+
+/* 4. Buttons (audit D3). Navy with white words is the primary button. Amber with ink words is kept for one action only,
+   the way into The Audit. On a hover: the colour deepens, a 1 px inner highlight shows, and the button grows by 2%. */
+html[data-revamp] .btn, html[data-revamp] .bar-go, html[data-revamp] .hc-go, html[data-revamp] .hc-ans a,
+html[data-revamp] .turn-go, html[data-revamp] .door-act, html[data-revamp] .sy-btn, html[data-revamp] .pill {
+  transition: background-color 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out, transform 180ms ease-out;
+}
+/* amber: The Audit */
+html[data-revamp] .btn-go, html[data-revamp] .bar-go, html[data-revamp] .hc-go, html[data-revamp] .hc-ans a, html[data-revamp] .turn-go {
+  background: var(--color-amber); color: var(--color-ink);
+}
+/* navy: every other primary action (a meeting, a message, the consent step) */
+html[data-revamp] .btn-go:not([href*="audit"]), html[data-revamp] .door-act, html[data-revamp] .sy-btn {
+  background: var(--color-navy); border-color: var(--color-navy); color: #FFFFFF;
+}
+@media (hover: hover) {
+  html[data-revamp] .btn-go:hover, html[data-revamp] .bar-go:hover, html[data-revamp] a.hero-card:hover .hc-go,
+  html[data-revamp] .hc-ans a:hover, html[data-revamp] .turn-go:hover {
+    background: var(--color-amber-press); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  html[data-revamp] .btn-go:not([href*="audit"]):hover, html[data-revamp] .door-act:hover, html[data-revamp] .sy-btn:hover {
+    background: var(--color-navy-soft); border-color: var(--color-navy-soft); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  /* the quiet pill takes a soft amber wash in place of the solid yellow */
+  html[data-revamp] .pill:hover { background: var(--color-amber-soft); border-color: var(--color-ink); }
+  html[data-revamp] .btn-ink:hover, html[data-revamp] .call:hover { background: var(--color-mist); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-revamp] .btn:hover, html[data-revamp] .bar-go:hover, html[data-revamp] a.hero-card:hover .hc-go,
+  html[data-revamp] .hc-ans a:hover, html[data-revamp] .turn-go:hover, html[data-revamp] .door-act:hover,
+  html[data-revamp] .sy-btn:hover { transform: scale(1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-revamp] .btn, html[data-revamp] .bar-go, html[data-revamp] .hc-go, html[data-revamp] .hc-ans a,
+  html[data-revamp] .turn-go, html[data-revamp] .door-act, html[data-revamp] .sy-btn, html[data-revamp] .pill { transition: none; }
+}
+
+/* 5. Focus (audit D2). Three thin rings, from the element outward: fog, amber, navy. The yellow alone is 1.4:1 on the fog
+   ground, under the 3:1 a focus mark needs; the navy ring carries it on light grounds and the fog and amber rings carry
+   it on photographs and dark panels. The outline is never removed. */
+html[data-revamp] :focus-visible {
+  outline: 2px solid var(--color-navy); outline-offset: 4px;
+  box-shadow: 0 0 0 2px var(--color-fog), 0 0 0 4px var(--color-amber);
+}
+/* drawings: an SVG link takes no box-shadow, so its frame carries a navy stroke with the amber band beside it */
+html[data-revamp] .how--story .how-door:focus-visible { outline: 2px solid var(--color-navy); outline-offset: 2px; box-shadow: none; }
+
+/* 6. The first screen's motion (audit D6, section 8).
+   The headline keeps its entrance, retimed to 120 ms between words; the peacock line draws once and then rests.
+   The three endless loops are retired: the line's flow and passing light, the labels' glow, the letters' breeze. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-revamp] .ol.play .w { animation: ol-rise 0.6s var(--ease-calm) both; animation-delay: calc(0.2s + var(--i) * 0.12s); }
+  html[data-revamp] .ol.play .rule { animation: ol-draw 0.7s var(--ease-calm) 0.8s both; }
+  html[data-revamp] .ol.play .rule::after { animation: none; }
+  @keyframes rv-risel { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }
+  html[data-revamp] .ol.play .label .dot, html[data-revamp] .ol.play .label .l { animation: rv-risel 0.6s var(--ease-calm) both; animation-delay: calc(1.3s + var(--j, 0) * 0.12s); }
+  html[data-revamp] .ol.play .b { animation: none; }
+
+  /* Ken Burns: the photograph grows from 1.00 to 1.08 over 20 s and back, on every first screen. It uses the scale
+     property, so the tilt below can use transform without the two overwriting each other. */
+  html[data-revamp] .hero-frame img { animation: rv-kenburns 20s ease-in-out infinite alternate; will-change: scale, transform; }
+  @keyframes rv-kenburns { from { scale: 1; } to { scale: 1.08; } }
+}
+/* The tilt, home page only, mouse only (js/revamp.js sets the two angles). While it tilts the photograph is held 6%
+   larger, so its turned edges never show inside the frame. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html[data-revamp] .hero:not(.hero--inner) .hero-frame { perspective: 1200px; }
+  html[data-revamp] .hero:not(.hero--inner) .hero-frame img {
+    transform: rotateX(var(--rv-rx, 0deg)) rotateY(var(--rv-ry, 0deg)) scale(1.06);
+    transition: transform 400ms var(--ease-spring);
+  }
+}
+
+/* 7. The first photograph's traffic (home page). The two nearest vehicles are small cut-outs laid over the photograph at
+   their own place; a patch of road sits behind them. Each drives on over the crest and out of sight, then the lane is
+   quiet for a while before the next one. The stage is sized and placed exactly as the photograph is (object-fit: cover),
+   with container units, so the cut-outs stay on the road at every screen size. Only transform and opacity move. */
+html[data-revamp] .rv-traffic { display: none; }
+@supports (width: 1cqw) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-revamp] .hero:not(.hero--inner) .hero-frame { position: relative; container-type: size; }
+    html[data-revamp] .rv-traffic { display: block; position: absolute; inset: 0; pointer-events: none; animation: rv-kenburns 20s ease-in-out infinite alternate; will-change: scale, transform; }
+    html[data-revamp] .rv-stage {
+      --rv-w: max(100cqw, 100cqh * 1600 / 1067); --rv-h: max(100cqh, 100cqw * 1067 / 1600); --rv-ox: 0.5; --rv-oy: 0.42;
+      position: absolute; width: var(--rv-w); height: var(--rv-h);
+      left: calc((100cqw - var(--rv-w)) * var(--rv-ox)); top: calc((100cqh - var(--rv-h)) * var(--rv-oy));
+    }
+    html[data-revamp] .rv-patch, html[data-revamp] .rv-lane, html[data-revamp] .rv-car { position: absolute; display: block; background-size: 100% 100%; background-repeat: no-repeat; }
+    /* places are the photograph's own pixels, as a share of 1600 by 1067 */
+    html[data-revamp] .rv-patch { left: 46.25%; top: 60.9185%; width: 7.75%; height: 4.4986%; background-image: url("../photos/fx/hero_road_patch.webp"); }
+    html[data-revamp] .rv-lane { overflow: hidden; }
+    html[data-revamp] .rv-lane-suv { left: 46.5625%; top: 61.3871%; width: 2.8125%; height: 3.4677%; }
+    html[data-revamp] .rv-lane-pickup { left: 50.5%; top: 61.2933%; width: 3.0625%; height: 3.5614%; }
+    html[data-revamp] .rv-car { left: 0; top: 0; width: 100%; transform-origin: 50% 100%; opacity: 0; animation: rv-drive 18s cubic-bezier(0.45, 0, 0.75, 0.7) infinite both; will-change: transform, opacity; }
+    html[data-revamp] .rv-lane-suv .rv-car { height: 110.81%; background-image: url("../photos/fx/hero_car_suv.webp"); animation-duration: 23s; animation-delay: 2.5s; }
+    html[data-revamp] .rv-lane-pickup .rv-car { height: 110.53%; background-image: url("../photos/fx/hero_car_pickup.webp"); animation-delay: 0.4s; }
+    @keyframes rv-drive {
+      0% { opacity: 0; transform: translateY(0) scale(1); }
+      5% { opacity: 1; transform: translateY(0) scale(1); }
+      64%, 100% { opacity: 1; transform: translateY(102%) scale(0.84); }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 600px) { html[data-revamp] .rv-stage { --rv-ox: 0.58; --rv-oy: 0.6; } }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    html[data-revamp] .rv-traffic { transform: rotateX(var(--rv-rx, 0deg)) rotateY(var(--rv-ry, 0deg)) scale(1.06); transition: transform 400ms var(--ease-spring); }
+  }
+}
+
+/* 8. The Audit clocks keep their own yellow (#F6CA18), which sits with the accent, so the amber copies are no longer used. */
+
+/* 9. Type: one 1.25 scale (16, 20, 25, 31, 39, 49 px) in place of the many hand-typed sizes. */
+html[data-revamp] {
+  --step-0: 1rem; --step-1: 1.25rem; --step-2: 1.5625rem; --step-3: 1.953rem; --step-4: 2.441rem; --step-5: 3.052rem;
+  --step--1: 0.875rem;
+}
+html[data-revamp] h1, html[data-revamp] h2, html[data-revamp] h3 { letter-spacing: -0.015em; }
+html[data-revamp] .hook h2, html[data-revamp] .three-h, html[data-revamp] .loop-in h2 { font-size: clamp(var(--step-3), 1.1rem + 2.3vw, var(--step-5)); line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 16px; }
+html[data-revamp] .three-h { margin-bottom: 32px; }
+html[data-revamp] .fail-line, html[data-revamp] .how-game .game-line { font-size: clamp(var(--step-2), 2.4vw, var(--step-3)); line-height: 1.2; letter-spacing: -0.015em; font-weight: 600; }
+html[data-revamp] .card-words h3, html[data-revamp] .plan h3, html[data-revamp] .list-card h3, html[data-revamp] .flow h3,
+html[data-revamp] .three-name, html[data-revamp] .svc-card h3 { font-size: var(--step-1); line-height: 1.3; letter-spacing: -0.01em; }
+html[data-revamp] .card-words p, html[data-revamp] .flow p, html[data-revamp] .three-line, html[data-revamp] .q p,
+html[data-revamp] .more > p, html[data-revamp] .more .cols, html[data-revamp] .more .list { font-size: var(--step-0); line-height: 1.6; }
+html[data-revamp] .plan .size, html[data-revamp] .tag, html[data-revamp] .asks, html[data-revamp] .row,
+html[data-revamp] .gl-top { font-size: var(--step--1); }
+html[data-revamp] .q summary { font-size: var(--step-1); line-height: 1.35; }
+html[data-revamp] .loop-k { font-size: var(--step--1); letter-spacing: 0.1em; color: var(--color-quiet); }
+@media (min-width: 641px) {
+  html[data-revamp] .hook p, html[data-revamp] .proof-words p:not(.big), html[data-revamp] .ruled li,
+  html[data-revamp] .close p, html[data-revamp] .cb-words p { font-size: var(--step-1); line-height: 1.5; }
+  html[data-revamp] .close .close-or, html[data-revamp] .hook .quiet { font-size: var(--step-0) !important; }
+}
+html[data-revamp] .hook p { max-width: 46ch; }
+html[data-revamp] .narrow p { margin-left: auto; margin-right: auto; }
+
+/* 10. Layout: one container, one rhythm, one gap.
+   Container 1280 px with 32 px side gutters (16 px on a phone). Bands breathe on an 8 px beat: 120, 80, 56 px.
+   Two-column parts share a 12-column split (5 + 7 or 7 + 5) and a 48 px gap, so their edges line up down the page. */
+html[data-revamp] { --rv-gutter: 32px; }
+@media (max-width: 640px) { html[data-revamp] { --rv-gutter: 16px; } }
+html[data-revamp] .wrap, html[data-revamp] .peace-space .wrap { width: min(1280px, 100% - 2 * var(--rv-gutter)); max-width: none; }
+html[data-revamp] .band, html[data-revamp] .three { padding: 96px 0; }
+@media (max-width: 1024px) { html[data-revamp] .band, html[data-revamp] .three { padding: 80px 0; } }
+@media (max-width: 640px) { html[data-revamp] .band, html[data-revamp] .three { padding: 56px 0; } }
+html[data-revamp] .turn .three { padding: 64px 0; }
+/* a fault in the old sheets: a row of three cards (class "cards three") also took the padding of the band named "three",
+   which left a 120 px hole above and below the plan cards and the three steps */
+html[data-revamp] .cards.three { padding: 0; }
+html[data-revamp] .cards, html[data-revamp] .three-band, html[data-revamp] .why-steps { gap: 24px; }
+html[data-revamp] .narrow { margin-bottom: 48px; }
+html[data-revamp] .road { margin-bottom: 40px; }
+html[data-revamp] .doors { margin-top: 32px; }
+html[data-revamp] .centre { margin-top: 32px; }
+html[data-revamp] .fail-line { margin-top: 48px; }
+html[data-revamp] .how-game { margin-top: 16px; }
+html[data-revamp] .how-game .hw-tiles { margin-top: 32px; }
+@media (min-width: 901px) {
+  html[data-revamp] .gl-grid, html[data-revamp] .wk-grid, html[data-revamp] .faq-grid, html[data-revamp] .split { grid-template-columns: 5fr 7fr; gap: 48px; }
+  html[data-revamp] .why-grid, html[data-revamp] .fl-grid { grid-template-columns: 7fr 5fr; gap: 48px; }
+  html[data-revamp] .faq-photo img { aspect-ratio: 1 / 1; }
+  html[data-revamp] .proof-grid { gap: 40px; }
+  html[data-revamp] .proof-figure img { aspect-ratio: 21 / 8; }
+}
+@media (max-width: 640px) {
+  html[data-revamp] .cards, html[data-revamp] .three-band, html[data-revamp] .why-steps { gap: 16px; }
+  html[data-revamp] .narrow { margin-bottom: 32px; }
+  html[data-revamp] .proof-figure img { aspect-ratio: 16 / 9; }
+}
+/* cards in one row end level: words at the top, any chip or action at the foot */
+html[data-revamp] .cards > .card:not(.door) { display: flex; flex-direction: column; }
+html[data-revamp] .cards > .card > .card-words { flex: 1; }
+html[data-revamp] .plan { padding: 32px; }
+html[data-revamp] .three-tile { padding: 32px 24px; }
+/* framed photographs keep one radius and clip what moves inside them */
+html[data-revamp] .why-photo, html[data-revamp] .faq-photo, html[data-revamp] .proof-figure, html[data-revamp] .meet-photo { border-radius: var(--r); overflow: hidden; }
+
+/* 11. Cards: every card answers a pointer. It lifts 4 px, its shadow opens to 0 / 8 / 24 at 8% over a wider one, its
+   edge takes a navy tint, and a photograph inside grows to 1.06. The lift uses the translate property and the
+   photograph the scale property, so neither disturbs a reveal or a parallax that uses transform. */
+html[data-revamp] .card, html[data-revamp] .three-tile, html[data-revamp] .svc-card, html[data-revamp] .road-card,
+html[data-revamp] .marks-card, html[data-revamp] .list-card, html[data-revamp] .steps-card, html[data-revamp] .permits-card,
+html[data-revamp] .moment, html[data-revamp] .tile, html[data-revamp] .hw-tiles li, html[data-revamp] .why-pic,
+html[data-revamp] .cycle, html[data-revamp] .timeline, html[data-revamp] .route, html[data-revamp] .hub, html[data-revamp] .week-draw {
+  transition: translate 280ms var(--ease-calm), box-shadow 280ms var(--ease-calm), border-color 280ms var(--ease-calm);
+}
+html[data-revamp] .photo-card img, html[data-revamp] .door img, html[data-revamp] .moment img, html[data-revamp] .why-photo img,
+html[data-revamp] .faq-photo img, html[data-revamp] .proof-figure img, html[data-revamp] .meet-photo img, html[data-revamp] .gl-photo {
+  transition: scale 600ms var(--ease-calm), filter 600ms var(--ease-calm);
+}
+html[data-revamp] .photo-card .card-words { opacity: 0.9; transition: opacity 280ms var(--ease-calm); }
+@media (hover: hover) {
+  html[data-revamp] .card:hover, html[data-revamp] .three-tile:hover, html[data-revamp] .svc-card:hover, html[data-revamp] .road-card:hover,
+  html[data-revamp] .marks-card:hover, html[data-revamp] .list-card:hover, html[data-revamp] .steps-card:hover, html[data-revamp] .permits-card:hover,
+  html[data-revamp] .moment:hover, html[data-revamp] .tile:hover, html[data-revamp] .hw-tiles li:hover, html[data-revamp] .why-pic:hover,
+  html[data-revamp] .cycle:hover, html[data-revamp] .timeline:hover, html[data-revamp] .route:hover, html[data-revamp] .hub:hover, html[data-revamp] .week-draw:hover {
+    box-shadow: 0 2px 4px rgba(15, 26, 42, 0.05), 0 8px 24px rgba(15, 26, 42, 0.08), 0 24px 48px rgba(15, 26, 42, 0.08);
+    border-color: rgba(30, 45, 68, 0.28);
+  }
+  html[data-revamp] .photo-card:hover .card-words { opacity: 1; }
+  html[data-revamp] a.card:hover { transform: none; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-revamp] .card:hover, html[data-revamp] .three-tile:hover, html[data-revamp] .svc-card:hover, html[data-revamp] .road-card:hover,
+  html[data-revamp] .marks-card:hover, html[data-revamp] .list-card:hover, html[data-revamp] .steps-card:hover, html[data-revamp] .permits-card:hover,
+  html[data-revamp] .moment:hover, html[data-revamp] .tile:hover, html[data-revamp] .hw-tiles li:hover, html[data-revamp] .why-pic:hover { translate: 0 -4px; }
+  html[data-revamp] .photo-card:hover img, html[data-revamp] .door:hover img, html[data-revamp] .moment:hover img,
+  html[data-revamp] .why-photo:hover img, html[data-revamp] .faq-photo:hover img, html[data-revamp] .proof-figure:hover img,
+  html[data-revamp] .meet-photo:hover img, html[data-revamp] .gl-stage:hover .gl-photo { scale: 1.06; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-revamp] .card, html[data-revamp] .three-tile, html[data-revamp] .svc-card, html[data-revamp] .photo-card img,
+  html[data-revamp] .photo-card .card-words { transition: none; }
+}
+
+/* 12. Small movements: the menu and foot links draw a line from the left (220 ms); a panel and an opened part ease in. */
+html[data-revamp] .menu a, html[data-revamp] .menu-btn, html[data-revamp] .foot-menu a { position: relative; }
+html[data-revamp] .menu > ul > li > a::after, html[data-revamp] .menu-btn::after, html[data-revamp] .foot-menu a::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 1px; background: var(--color-navy);
+  transform: scaleX(0); transform-origin: left center; transition: transform 220ms var(--ease-calm);
+}
+html[data-revamp] .foot-menu a::after { left: 0; right: 0; bottom: -2px; height: 1.5px; }
+html[data-revamp] .menu > ul > li > a:hover::after, html[data-revamp] .menu-btn:hover::after, html[data-revamp] .menu-btn[aria-expanded="true"]::after,
+html[data-revamp] .menu > ul > li > a[aria-current="page"]::after, html[data-revamp] .foot-menu a:hover::after, html[data-revamp] .foot-menu a[aria-current="page"]::after { transform: scaleX(1); }
+html[data-revamp] .menu a:hover, html[data-revamp] .menu-btn:hover, html[data-revamp] .menu > ul > li > a[aria-current="page"] { background: none; }
+html[data-revamp] .panel a:hover { background: var(--color-mist); }
+html[data-revamp] .foot-menu a:hover { text-decoration: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-revamp] .panel:not([hidden]) { animation: rv-panel 200ms var(--ease-calm) both; }
+  html[data-revamp] .sheet:not([hidden]) { animation: rv-fade 240ms var(--ease-calm) both; }
+  html[data-revamp] details.more[open] > :not(summary), html[data-revamp] details.q[open] > :not(summary) { animation: rv-open 320ms var(--ease-calm) both; }
+  @keyframes rv-panel { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes rv-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rv-open { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-revamp] .menu > ul > li > a::after, html[data-revamp] .menu-btn::after, html[data-revamp] .foot-menu a::after { transition: none; }
+}
+
+/* 13. Sections arrive as they are scrolled to (js/revamp.js marks them): a fade and a 24 px rise over 600 ms, 120 ms
+   between neighbours. Nothing is hidden unless the script runs and the reader has not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-revamp] .rv-reveal { opacity: 0; transform: translateY(24px); }
+  html[data-revamp] .rv-reveal.rv-in { opacity: 1; transform: none; transition: opacity 600ms var(--ease-calm) var(--rv-d, 0ms), transform 600ms var(--ease-calm) var(--rv-d, 0ms); }
+}
+/* A photograph behind its frame drifts a little slower than the page (at most 32 px either way), where the browser can
+   tie an animation to the scroll with no script. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-revamp] .gl-photo, html[data-revamp] .why-photo img, html[data-revamp] .faq-photo img, html[data-revamp] .proof-figure img, html[data-revamp] .meet-photo img {
+      scale: 1.12; animation: rv-parallax linear both; animation-timeline: view(); animation-range: entry 0% exit 100%;
+    }
+    html[data-revamp] .gl-stage:hover .gl-photo, html[data-revamp] .why-photo:hover img, html[data-revamp] .faq-photo:hover img,
+    html[data-revamp] .proof-figure:hover img, html[data-revamp] .meet-photo:hover img { scale: 1.18; }
+    @keyframes rv-parallax { from { translate: 0 -32px; } to { translate: 0 32px; } }
+  }
+}
+
+/* 14. The band of the three: its heading sits over its three centred tiles, like the other centred bands. */
+html[data-revamp] .three-h { text-align: center; }
+
+/* 15. Scroll, after the sister site (the_prime_compliance): a thin amber line under the top edge shows how far down the
+   page the reader is; a round button brings him back to the top; a line sweeps across when a page opens and pages
+   cross-fade; "18 years" counts up once; the line of seven days fills and the road's marker travels as the page is
+   scrolled. js/revamp.js makes the line, the button and the marker; none of them is in the page without it. */
+html[data-revamp] { scroll-padding-top: 24px; }
+html[data-revamp] .rv-progress { position: fixed; inset: 0 0 auto 0; z-index: 60; height: 3px; background: var(--color-amber); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+html[data-revamp] .rv-top { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--color-rule-strong); border-radius: 50%; background: var(--color-card); color: var(--color-navy); box-shadow: 0 8px 24px rgba(15, 26, 42, 0.12); cursor: pointer; opacity: 0; visibility: hidden; translate: 0 12px; transition: opacity 300ms var(--ease-calm), translate 300ms var(--ease-calm), visibility 0s 300ms, background-color 180ms ease, color 180ms ease; }
+html[data-revamp] .rv-top.rv-on { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+html[data-revamp] .rv-top:hover { background: var(--color-navy); color: #fff; }
+html[data-revamp] .rv-top svg { width: 20px; height: 20px; }
+@media (min-width: 768px) { html[data-revamp] .rv-top { right: 24px; bottom: 24px; } }
+html[data-revamp] .rv-tl-fill { stroke: var(--color-navy); }
+html[data-revamp] .tl circle { transition: fill 300ms ease, stroke 300ms ease; }
+html[data-revamp] .tl circle.rv-on { fill: var(--color-amber-soft); stroke: var(--color-navy); }
+html[data-revamp] .rv-marker { filter: drop-shadow(0 2px 2px rgba(15, 26, 42, 0.25)); }
+/* The reel: road photographs from the sister site between two lane lines, on the ink ground. */
+html[data-revamp] .rv-reel { overflow: hidden; padding: 40px 0 44px; background: var(--color-ink); }
+html[data-revamp] .rv-road { position: relative; height: 4px; margin: 52px 0 28px; }
+html[data-revamp] .rv-road:last-child { margin: 28px 0 0; }
+html[data-revamp] .rv-lane { position: absolute; inset: 0 -240px 0 0; background: repeating-linear-gradient(90deg, var(--color-amber-soft) 0 36px, transparent 36px 60px); will-change: transform; }
+html[data-revamp] .rv-road-truck { position: absolute; left: 4%; bottom: 6px; width: 112px; height: auto; translate: -50% 0; will-change: transform; }
+html[data-revamp] .rv-reel-row { display: flex; gap: 16px; width: max-content; margin: 0; padding: 8px 0; list-style: none; will-change: transform; }
+html[data-revamp] .rv-reel-row li { flex: none; width: clamp(15rem, 26vw, 30rem); aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--color-navy); }
+html[data-revamp] .rv-reel-row img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 900ms var(--ease-calm); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { html[data-revamp] .rv-reel-row li:hover img { scale: 1.05; } }
+@media (max-width: 640px) { html[data-revamp] .rv-reel { padding: 24px 0 28px; } html[data-revamp] .rv-reel-row { gap: 12px; padding: 6px 0; } html[data-revamp] .rv-road-truck { width: 84px; } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-revamp] .rv-sweep { position: fixed; inset: 0 0 auto 0; z-index: 61; height: 4px; background: var(--color-navy); transform-origin: 0 50%; pointer-events: none; animation: rv-sweep 750ms cubic-bezier(.2, .7, .1, 1) both; }
+  @keyframes rv-sweep { 0% { transform: scaleX(0); opacity: 1; } 66% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation-duration: 200ms; }
+  ::view-transition-new(root) { animation-duration: 320ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-revamp] .rv-top, html[data-revamp] .tl circle { transition: none; }
+}
+/* 16. The foot menu: on a wide screen its twelve links run in six columns across the container, not in a block at the left. */
+@media (min-width: 1024px) { html[data-revamp] .foot-menu-row .foot-menu { grid-template-columns: repeat(6, auto); justify-content: space-between; } }
+/* 17. Home, the three places: the two lines under the drawing sit centred, like the three doors and the part that
+   opens below them, so the lower half of the band keeps one axis. */
+html[data-revamp] .how-home .fail-line, html[data-revamp] .how-home .how-game { text-align: center; }
+html[data-revamp] .how-home .how-game .game-line { margin-left: auto; margin-right: auto; }
