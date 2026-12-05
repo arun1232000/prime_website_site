@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="../css/say_yes.css">
 <script src="../js/say_yes.js" defer></script>
 <!-- revamp-flag:start -->
-<script>/* The revamp flag: ?revamp=1 shows the new look in this tab, ?revamp=0 the old. */(function(d,r){try{var m=/[?&]revamp=([01])/.exec(location.search),s=sessionStorage;if(m)s.setItem("prime.revamp",m[1]);if(s.getItem("prime.revamp")==="1"){d.setAttribute("data-revamp","");document.write('<link rel="stylesheet" href="'+r+'css/revamp.css"><script defer src="'+r+'js/revamp.js"><\/script>')}}catch(e){}})(document.documentElement,"../")</script>
+<script>/* The revamp: the new look is the default; ?revamp=0 shows the old in this tab, ?revamp=1 the new again. */(function(d,r){var on=true;try{var m=/[?&]revamp=([01])/.exec(location.search),s=sessionStorage;if(m)s.setItem("prime.revamp",m[1]);on=s.getItem("prime.revamp")!=="0"}catch(e){}if(on){d.setAttribute("data-revamp","");document.write('<link rel="stylesheet" href="'+r+'css/revamp.css"><script defer src="'+r+'js/revamp.js"><\/script>')}})(document.documentElement,"../")</script>
 <!-- revamp-flag:end -->
 </head>
 <body>
