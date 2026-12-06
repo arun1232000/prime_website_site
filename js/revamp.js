@@ -1,6 +1,6 @@
 /* revamp.js : the small script of the "Peace of Mind" revamp. Loaded with defer, and only when the revamp flag is on
    (tools/add_revamp_flag.py). Every page reads and works in full without it.
-   What it does: 1. tilts the home page's first photograph a little toward the pointer (at most 3 degrees up and down,
+   What it does: 1. tilts the first photograph of every page a little toward the pointer (at most 3 degrees up and down,
    4 degrees side to side), on a device with a mouse only, never for a reader who asks for less motion.
    2. lets each part of a page arrive as it is scrolled to: a part that starts below the screen is marked "rv-reveal"
    (hidden by css/revamp.css) and, when 15% of it is in view, "rv-in" (shown), with 120 ms between neighbours. A part
@@ -13,7 +13,7 @@
   "use strict";
   var mq = window.matchMedia;
   if (!mq || mq("(prefers-reduced-motion: reduce)").matches || !mq("(hover: hover) and (pointer: fine)").matches) return;
-  var hero = document.querySelector(".hero:not(.hero--inner)"), frame = hero && hero.querySelector(".hero-frame");
+  var hero = document.querySelector(".hero"), frame = hero && hero.querySelector(".hero-frame");
   if (!frame) return;
   var x = 0, y = 0, queued = false;
   function paint() {
@@ -280,8 +280,9 @@
    A very small red truck rides the foot of the screen once the first screen is scrolled away. Its place is tied to how
    far down the page the reader is: it starts at the bottom right and drives left as the page goes down, and backs up
    as the page goes up; its wheels turn with the distance and small puffs leave its stack while it moves. When the
-   scroll stops, it stops. It takes no taps, and it steps out of sight while a button or a link lies in its path or
-   the keyboard has focused something at the foot of the screen.
+   scroll stops, it stops. It takes no taps, so a button under it still works, and it stays in sight all the way from the right
+   side to the left (December 6, 2026: it no longer steps aside for a button or a link in its path); it steps out of sight
+   only while the keyboard has focused something at the foot of the screen.
    What it reads: The Audit's two pictures (audit/fx/truck.webp, four wheel frames; audit/fx/puff.webp, eight frames),
    found from this script's own address; the scroll position; the first screen (.hero). What it writes: one fixed layer
    (.rv-truck) with one small canvas. Different from The Audit: it is not made for a reader who asks for less motion,
@@ -293,7 +294,6 @@
   var fx = me.src.replace(/js\/revamp\.js.*$/, "audit/fx/");
   var TW = 66, TH = 27, STACK_X = 42.5, STACK_Y = 1, LEFT = 44, TOP = 12, AW = TW + LEFT + 12, AH = TH + TOP;
   var truckImg = new Image(), puffImg = new Image(), loaded = 0, hero = document.querySelector(".hero");
-  var WORDS = "main a, main button, main summary, main label, .foot a";
   var ride, cv, g, dps = 2, cssPer = 1, worldX = 0, targetX = 0, dist = 0, puffs = [], lastSpawn = 0, running = false, lastT = 0, shown = false;
 
   function setup() {
@@ -326,18 +326,10 @@
     var run = Math.max(0, window.innerWidth - TW * cssPer - left - right);
     targetX = (left + (1 - progress()) * run) / cssPer;
     if (jump) worldX = targetX;
-    var want = past() && !controlInPath();
+    var want = past();
     if (want !== shown) { shown = want; ride.classList.toggle("show", want); }
     if (!running) { running = true; lastT = 0; requestAnimationFrame(tick); }
   }
-  /* is a button or a link in the truck's band, from where it stands to where it is going */
-  function controlInPath() {
-    var heads = document.querySelectorAll(WORDS), band = window.innerHeight - 6 - AH * cssPer - 10, hit = false;
-    var x0 = (Math.min(worldX, targetX) - LEFT) * cssPer - 24, x1 = (Math.max(worldX, targetX) - LEFT + AW) * cssPer + 24;
-    for (var j = 0; j < heads.length && !hit; j++) { var h = heads[j].getBoundingClientRect(); hit = h.width > 0 && h.bottom > band && h.top < window.innerHeight && h.right > x0 && h.left < x1; }
-    return hit;
-  }
-  function settle() { var want = past() && !controlInPath(); if (want !== shown) { shown = want; ride.classList.toggle("show", want); } }
   function tick(now) {
     var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016; lastT = now;
     var before = worldX;
@@ -352,9 +344,10 @@
     }
     puffs.forEach(function (p) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; });
     puffs = puffs.filter(function (p) { return p.age < 0.8; });
-    ride.style.transform = "translate3d(" + ((worldX - LEFT) * cssPer).toFixed(2) + "px,0,0)";
+    /* the canvas is mirrored (the truck faces left), so the truck stands 12 art pixels in from its left edge, not 44 */
+    ride.style.transform = "translate3d(" + ((worldX - (AW - LEFT - TW)) * cssPer).toFixed(2) + "px,0,0)";
     draw();
-    if (worldX !== targetX || puffs.length) requestAnimationFrame(tick); else { running = false; settle(); }
+    if (worldX !== targetX || puffs.length) requestAnimationFrame(tick); else running = false;
   }
   function draw() {
     g.clearRect(0, 0, cv.width, cv.height);

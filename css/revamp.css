@@ -142,11 +142,11 @@ html[data-revamp] .how--story .how-door:focus-visible { outline: 2px solid var(-
   html[data-revamp] .hero-frame img { animation: rv-kenburns 20s ease-in-out infinite alternate; will-change: scale, transform; }
   @keyframes rv-kenburns { from { scale: 1; } to { scale: 1.08; } }
 }
-/* The tilt, home page only, mouse only (js/revamp.js sets the two angles). While it tilts the photograph is held 6%
+/* The tilt, on every first screen since December 6, 2026 (it was the home page's only), mouse only (js/revamp.js sets the two angles). While it tilts the photograph is held 6%
    larger, so its turned edges never show inside the frame. */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  html[data-revamp] .hero:not(.hero--inner) .hero-frame { perspective: 1200px; }
-  html[data-revamp] .hero:not(.hero--inner) .hero-frame img {
+  html[data-revamp] .hero .hero-frame { perspective: 1200px; }
+  html[data-revamp] .hero .hero-frame img {
     transform: rotateX(var(--rv-rx, 0deg)) rotateY(var(--rv-ry, 0deg)) scale(1.06);
     transition: transform 400ms var(--ease-spring);
   }
@@ -342,7 +342,7 @@ html[data-revamp] .how-home .how-game .game-line { margin-left: auto; margin-rig
 /* 18. Depth (December 5, 2026). Three things, each only for a reader who has not asked for less motion.
    a. Cards turn toward the pointer (js/revamp.js sets the two angles, at most 6 degrees), seen from 900 px, and the
       drawing inside a tile stands 28 px forward of its card. Mouse only.
-   b. The first screen has layers: as it is scrolled away its words rise faster than the photograph and fade, and the
+   b. The first screen of every page has layers (the home page's only, until December 6, 2026): as it is scrolled away its words rise faster than the photograph and fade, and the
       Audit card rises a little. The photograph itself is not moved.
    c. The big number drifts against its line.
    The turn uses transform, the lift of section 11 uses translate, and the layers use translate and opacity, so none of
@@ -355,9 +355,9 @@ html[data-revamp] .how-home .how-game .game-line { margin-left: auto; margin-rig
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html[data-revamp] .hero:not(.hero--inner) { view-timeline: --rv-hero block; }
-    html[data-revamp] .hero:not(.hero--inner) .hero-words > * { animation: rv-layer-words linear both; animation-timeline: --rv-hero; animation-range: exit 0% exit 85%; }
-    html[data-revamp] .hero:not(.hero--inner) .hero-card { animation: rv-layer-card linear both; animation-timeline: --rv-hero; animation-range: exit 0% exit 100%; }
+    html[data-revamp] .hero { view-timeline: --rv-hero block; }
+    html[data-revamp] .hero .hero-words > * { animation: rv-layer-words linear both; animation-timeline: --rv-hero; animation-range: exit 0% exit 85%; }
+    html[data-revamp] .hero .hero-card { animation: rv-layer-card linear both; animation-timeline: --rv-hero; animation-range: exit 0% exit 100%; }
     @keyframes rv-layer-words { from { translate: 0 0; opacity: 1; } to { translate: 0 -72px; opacity: 0; } }
     @keyframes rv-layer-card { from { translate: 0 0; } to { translate: 0 -36px; } }
     html[data-revamp] .proof-words .big { animation: rv-layer-big linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
@@ -442,3 +442,25 @@ html[data-revamp] .rv-truck { position: fixed; left: 0; bottom: calc(6px + env(s
 html[data-revamp] .rv-truck.show { opacity: 1; }
 html[data-revamp] .rv-truck.aside { opacity: 0; }
 html[data-revamp] .rv-truck canvas { display: block; image-rendering: pixelated; transform: scaleX(-1); filter: drop-shadow(0 2px 4px rgba(15, 26, 42, 0.3)); }
+
+/* 21. The words of an inner page's first screen arrive as the home page's do (December 6, 2026): each line of the
+   heading rises 0.6 em and fades in, 120 ms after the one before, and then the line under it and the button follow.
+   Pure CSS, so the words are never shown and then hidden. A part that also takes the layered scroll of section 18b
+   carries both animations: the arrival fills backwards only, so once it has ended the scroll owns the part again. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-revamp] .hero--inner .hero-words h1 > span { animation: rv-risel 0.6s var(--ease-calm) both; animation-delay: 0.2s; }
+  html[data-revamp] .hero--inner .hero-words h1 > span:nth-child(2) { animation-delay: 0.32s; }
+  html[data-revamp] .hero--inner .hero-words h1 > span:nth-child(3) { animation-delay: 0.44s; }
+  html[data-revamp] .hero--inner .hero-words h1 > span:nth-child(n+4) { animation-delay: 0.56s; }
+  html[data-revamp] .hero--inner .hero-words > :not(h1) { --rv-in: 0.62s; animation: rv-risel 0.6s var(--ease-calm) var(--rv-in) backwards; }
+  html[data-revamp] .hero--inner .hero-words > :not(h1):nth-child(n+3) { --rv-in: 0.74s; }
+  html[data-revamp] .hero--inner .hero-words > :not(h1):nth-child(n+4) { --rv-in: 0.86s; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-revamp] .hero--inner .hero-words > :not(h1) {
+      animation: rv-layer-words linear both, rv-risel 0.6s var(--ease-calm) var(--rv-in) backwards;
+      animation-timeline: --rv-hero, auto; animation-range: exit 0% exit 85%, normal;
+    }
+  }
+}
