@@ -268,3 +268,10 @@
   document.addEventListener("pointerleave", leave);
   window.addEventListener("scroll", function () { if (cur) box = cur.getBoundingClientRect(); }, { passive: true });
 })();
+
+/* The bar's shadow: <html> carries "rv-scrolled" once the page has moved 8 px, and loses it at the top. */
+(function () {
+  var root = document.documentElement, on = false;
+  function mark() { var now = (window.pageYOffset || 0) > 8; if (now !== on) { on = now; root.classList.toggle("rv-scrolled", on); } }
+  window.addEventListener("scroll", mark, { passive: true }); mark();
+})();

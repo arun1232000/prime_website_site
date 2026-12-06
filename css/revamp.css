@@ -397,3 +397,73 @@ html[data-revamp] .how-home .how-game .game-line { margin-left: auto; margin-rig
     @keyframes rv-layer-big { from { translate: 0 20px; } to { translate: 0 -20px; } }
   }
 }
+
+/* 19. Finish (December 6, 2026). Small things that make the whole read as one made object. No words change.
+   a. The bar stays at the top of the screen as the page is scrolled, and takes a soft shadow once the page has moved
+      (js/revamp.js sets the class "rv-scrolled" on <html>).
+   b. A part that opens on a tap looks like a thing to tap: a white chip with its plus in a small round.
+   c. A question is a card of its own; the open one stands forward.
+   d. The step number of a photograph card is a yellow round that sits across the photograph's lower edge.
+   e. A ruled list carries a sage tick before each line.
+   f. The small drawings of the three places sit in a quiet round.
+   g. The buttons and the framed photographs stand a little off the page. */
+/* a */
+html[data-revamp] { scroll-padding-top: calc(var(--bar) + 16px); }
+html[data-revamp] .bar { position: sticky; top: 0; transition: box-shadow 240ms var(--ease-calm), background-color 240ms var(--ease-calm), border-color 240ms var(--ease-calm); }
+html[data-revamp].rv-scrolled .bar { background: rgba(245, 246, 243, 0.84); border-bottom-color: transparent; box-shadow: 0 1px 0 rgba(15, 26, 42, 0.06), 0 8px 24px rgba(15, 26, 42, 0.08); }
+html[data-revamp] ::selection { background: var(--color-amber-soft); color: var(--color-ink); }
+/* b */
+html[data-revamp] .more > summary {
+  gap: 12px; min-height: 44px; padding: 7px 8px 7px 18px; border: 1px solid var(--color-rule-strong); border-radius: 22px;
+  background: var(--color-card); box-shadow: 0 1px 2px rgba(15, 26, 42, 0.04);
+  transition: border-color 180ms ease-out, box-shadow 180ms ease-out, background-color 180ms ease-out;
+}
+html[data-revamp] .more > summary::after, html[data-revamp] .q > summary::after {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-mist);
+  font-size: 18px; line-height: 1; transition: transform 240ms var(--ease-calm), background-color 180ms ease-out, color 180ms ease-out;
+}
+html[data-revamp] .more[open] > summary { border-color: var(--color-navy); }
+html[data-revamp] .more[open] > summary::after, html[data-revamp] .q[open] > summary::after { background: var(--color-navy); color: #FFFFFF; }
+html[data-revamp] .more + .more { margin-top: 10px; }
+@media (hover: hover) {
+  html[data-revamp] .more > summary:hover { border-color: var(--color-navy); box-shadow: 0 2px 4px rgba(15, 26, 42, 0.05), 0 8px 20px rgba(15, 26, 42, 0.08); }
+  html[data-revamp] .more:not([open]) > summary:hover::after, html[data-revamp] .q:not([open]) > summary:hover::after { background: var(--color-amber); }
+}
+/* c */
+html[data-revamp] .q { margin-top: 10px; padding: 0 12px 0 20px; border: 1px solid var(--color-rule); border-radius: 16px; background: var(--color-card); transition: border-color 240ms var(--ease-calm), box-shadow 240ms var(--ease-calm); }
+html[data-revamp] .q > summary { align-items: center; gap: 16px; padding: 16px 0; }
+html[data-revamp] .q p { padding-right: 44px; }
+html[data-revamp] .q[open] { border-color: var(--color-rule-strong); box-shadow: var(--shadow); }
+@media (hover: hover) { html[data-revamp] .q:hover { border-color: rgba(30, 45, 68, 0.28); } }
+html[data-revamp] .faq .hook h2 { margin-bottom: 20px; }
+/* d */
+html[data-revamp] .photo-card .step-n { position: relative; display: grid; width: 36px; height: 36px; margin: -36px 0 12px; border: 0; background: var(--color-amber); font-size: 15px; font-weight: 700; box-shadow: 0 0 0 4px var(--color-card); }
+/* e */
+html[data-revamp] .ruled li { position: relative; padding-left: 44px; }
+html[data-revamp] .ruled li::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(15, 26, 42, 0.08); background: var(--color-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%233F6B50' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 14.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E") center / 28px 28px no-repeat;
+}
+/* f */
+html[data-revamp] .hw-tiles svg { box-sizing: border-box; width: 84px; height: 84px; padding: 18px; border-radius: 50%; background: var(--color-mist); transition: background-color 240ms var(--ease-calm), transform 500ms var(--ease-spring); }
+@media (hover: hover) { html[data-revamp] .hw-tiles li:hover svg { background: var(--color-amber-soft); } }
+@media (max-width: 600px) { html[data-revamp] .hw-tiles svg { width: 60px; height: 60px; padding: 12px; } }
+/* g */
+html[data-revamp] .btn-go, html[data-revamp] .bar-go, html[data-revamp] .hc-go, html[data-revamp] .turn-go { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px -6px rgba(180, 140, 0, 0.7); }
+html[data-revamp] .btn-go:not([href*="audit"]), html[data-revamp] .door-act, html[data-revamp] .sy-btn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 16px -6px rgba(15, 26, 42, 0.5); }
+@media (hover: hover) {
+  html[data-revamp] .btn-go:hover, html[data-revamp] .bar-go:hover, html[data-revamp] a.hero-card:hover .hc-go, html[data-revamp] .turn-go:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -6px rgba(180, 140, 0, 0.75); }
+  html[data-revamp] .btn-go:not([href*="audit"]):hover, html[data-revamp] .door-act:hover, html[data-revamp] .sy-btn:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 22px -6px rgba(15, 26, 42, 0.55); }
+}
+html[data-revamp] .why-photo, html[data-revamp] .faq-photo, html[data-revamp] .proof-figure, html[data-revamp] .meet-photo,
+html[data-revamp] .gl-stage, html[data-revamp] .hero-frame, html[data-revamp] .close-frame { box-shadow: 0 1px 2px rgba(15, 26, 42, 0.06), 0 20px 44px -16px rgba(15, 26, 42, 0.28); }
+/* the fleet picker's track is a white well, so the chosen size stands out of it */
+@media (min-width: 900px) { html[data-revamp] .fp-row { background: var(--color-card); box-shadow: inset 0 1px 2px rgba(15, 26, 42, 0.06); } }
+/* a plain link to another page says where it goes: an arrow that steps forward on a hover */
+html[data-revamp] .links a { text-decoration: none; border-bottom: 1.5px solid var(--color-rule-strong); padding-bottom: 2px; transition: border-color 180ms ease-out; }
+html[data-revamp] .links a::after { content: "\2192"; display: inline-block; margin-left: 8px; transition: translate 220ms var(--ease-calm); }
+@media (hover: hover) { html[data-revamp] .links a:hover { border-color: var(--color-navy); } html[data-revamp] .links a:hover::after { translate: 4px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-revamp] .bar, html[data-revamp] .more > summary, html[data-revamp] .more > summary::after, html[data-revamp] .q > summary::after,
+  html[data-revamp] .q, html[data-revamp] .hw-tiles svg, html[data-revamp] .links a, html[data-revamp] .links a::after { transition: none; }
+}
