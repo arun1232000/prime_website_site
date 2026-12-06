@@ -286,7 +286,10 @@
    What it reads: The Audit's two pictures (audit/fx/truck.webp, four wheel frames; audit/fx/puff.webp, eight frames),
    found from this script's own address; the scroll position; the first screen (.hero). What it writes: one fixed layer
    (.rv-truck) with one small canvas. Different from The Audit: it is not made for a reader who asks for less motion,
-   and its run ends left of the round "back to top" button, so the two never share a corner. */
+   and its run ends left of the round "back to top" button, so the two never share a corner.
+   Its lane (December 6, 2026): one more fixed layer (.rv-lane), a strip as tall as the truck that shows and hides with
+   it, so the truck drives on its own ground and never over a card, a button or the address. The page keeps that much
+   room at its foot (--rv-lane on the root, read by css/revamp.css). */
 (function () {
   "use strict";
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !document.createElement("canvas").getContext) return;
@@ -294,10 +297,13 @@
   var fx = me.src.replace(/js\/revamp\.js.*$/, "audit/fx/");
   var TW = 66, TH = 27, STACK_X = 42.5, STACK_Y = 1, LEFT = 44, TOP = 12, AW = TW + LEFT + 12, AH = TH + TOP;
   var truckImg = new Image(), puffImg = new Image(), loaded = 0, hero = document.querySelector(".hero");
-  var ride, cv, g, dps = 2, cssPer = 1, worldX = 0, targetX = 0, dist = 0, puffs = [], lastSpawn = 0, running = false, lastT = 0, shown = false;
+  var ride, lane, cv, g, dps = 2, cssPer = 1, worldX = 0, targetX = 0, dist = 0, puffs = [], lastSpawn = 0, running = false, lastT = 0, shown = false;
 
   function setup() {
     ride = document.createElement("div"); ride.className = "rv-truck"; ride.setAttribute("aria-hidden", "true");
+    /* its lane: a quiet strip at the foot of the screen, so the truck never drives over the words of the page */
+    lane = document.createElement("div"); lane.className = "rv-lane"; lane.setAttribute("aria-hidden", "true"); document.body.appendChild(lane);
+    document.documentElement.classList.add("rv-has-lane");
     cv = document.createElement("canvas"); ride.appendChild(cv); document.body.appendChild(ride);
     g = cv.getContext("2d");
     size(); place(true); draw();
@@ -313,6 +319,7 @@
     cv.width = AW * dps; cv.height = AH * dps;
     cv.style.width = (AW * cssPer) + "px"; cv.style.height = (AH * cssPer) + "px";
     g.imageSmoothingEnabled = false;
+    document.documentElement.style.setProperty("--rv-lane", Math.round(TH * cssPer + 16) + "px"); /* the truck, 6 px under it, 10 px over it */
   }
   function heroEnd() { return hero ? hero.offsetTop + hero.offsetHeight : window.innerHeight; }
   /* how far down the page, from the end of the first screen to the end of the page, as 0 to 1 */
@@ -327,7 +334,7 @@
     targetX = (left + (1 - progress()) * run) / cssPer;
     if (jump) worldX = targetX;
     var want = past();
-    if (want !== shown) { shown = want; ride.classList.toggle("show", want); }
+    if (want !== shown) { shown = want; ride.classList.toggle("show", want); lane.classList.toggle("show", want); }
     if (!running) { running = true; lastT = 0; requestAnimationFrame(tick); }
   }
   function tick(now) {

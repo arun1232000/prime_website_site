@@ -333,7 +333,7 @@ html[data-revamp] .rv-marker { filter: drop-shadow(0 2px 2px rgba(15, 26, 42, 0.
   html[data-revamp] .rv-top, html[data-revamp] .tl circle { transition: none; }
 }
 /* 16. The foot menu: on a wide screen its twelve links run in six columns across the container, not in a block at the left. */
-@media (min-width: 1024px) { html[data-revamp] .foot-menu-row .foot-menu { grid-template-columns: repeat(6, auto); justify-content: space-between; } }
+@media (min-width: 1024px) { html[data-revamp] .foot-menu-row .foot-menu { grid-template-columns: repeat(6, minmax(0, 1fr)); justify-content: stretch; column-gap: 24px; } }
 /* 17. Home, the three places: the two lines under the drawing sit centred, like the three doors and the part that
    opens below them, so the lower half of the band keeps one axis. */
 html[data-revamp] .how-home .fail-line, html[data-revamp] .how-home .how-game { text-align: center; }
@@ -463,4 +463,34 @@ html[data-revamp] .rv-truck canvas { display: block; image-rendering: pixelated;
       animation-timeline: --rv-hero, auto; animation-range: exit 0% exit 85%, normal;
     }
   }
+}
+
+/* 22. Layout fixes after the screen review (December 6, 2026).
+   a. The truck's lane: a strip at the foot of the screen, as tall as the truck (--rv-lane, set by js/revamp.js), that
+      shows and hides with it. The page keeps the same room at its foot and when it scrolls to a link or a field. */
+html[data-revamp] .rv-lane { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--rv-lane, 70px) + env(safe-area-inset-bottom, 0px)); z-index: 14; pointer-events: none; background: color-mix(in srgb, var(--ground) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--color-rule-strong); opacity: 0; transition: opacity 0.45s ease; }
+html[data-revamp] .rv-lane.show { opacity: 1; }
+html[data-revamp].rv-has-lane { scroll-padding-bottom: calc(var(--rv-lane, 70px) + 12px); }
+html[data-revamp].rv-has-lane .foot { padding-bottom: calc(40px + var(--rv-lane, 70px)); }
+html[data-revamp].rv-has-lane .rv-top { bottom: calc(var(--rv-lane, 70px) + 12px + env(safe-area-inset-bottom, 0px)); }
+/* b. One width: the "Talk to our team" bar and the three places take the container's width, like every other row. */
+html[data-revamp] .sy-endsec { width: min(1280px, 100% - 2 * var(--rv-gutter)); }
+html[data-revamp] .how-home .hw-tiles { max-width: none; }
+@media (min-width: 900px) { html[data-revamp] .how-home .hw-tiles { gap: 24px; } }
+/* c. The plan cards: the "Your fleet size" chip sits beside the name without moving the lines under it. */
+html[data-revamp] .plan h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-height: 28px; }
+/* d. Under the size picker: the note on what is kept and the Forget control share one quiet line. */
+html[data-revamp] .fleet-block[data-ctx="site"] { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 4px; }
+html[data-revamp] .fleet-block[data-ctx="site"] > .fleet-pick, html[data-revamp] .fleet-block[data-ctx="site"] > .fp-way { flex: 0 0 100%; }
+html[data-revamp] .fleet-block[data-ctx="site"] > .fleet-pick { max-width: none; }
+html[data-revamp] .fleet-block[data-ctx="site"] > .fp-privacy { margin: 0; font-size: 14px; }
+html[data-revamp] .fleet-block[data-ctx="site"] > .fp-forget { display: none; }
+html[data-revamp][data-fleet] .fleet-block[data-ctx="site"] > .fp-forget, html[data-revamp] .fleet-block[data-ctx="site"].has-mem > .fp-forget { display: block; }
+html[data-revamp][data-store="off"] .fleet-block[data-ctx="site"] > .fp-forget { display: none; }
+html[data-revamp] .fleet-block[data-ctx="site"] .text-btn { min-width: 0; font-size: 14px; }
+/* e. The foot: on a wide screen the logo sits left and the address right, so the row fills the container. */
+@media (min-width: 1024px) {
+  html[data-revamp] .foot-id { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+  html[data-revamp] .foot-id img { margin-bottom: 0; }
+  html[data-revamp] .foot-id address { text-align: right; }
 }
