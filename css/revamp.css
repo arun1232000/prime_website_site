@@ -355,17 +355,6 @@ html[data-revamp] .rv-tl-fill { stroke: var(--color-navy); }
 html[data-revamp] .tl circle { transition: fill 300ms ease, stroke 300ms ease; }
 html[data-revamp] .tl circle.rv-on { fill: var(--color-amber-soft); stroke: var(--color-navy); }
 html[data-revamp] .rv-marker { filter: drop-shadow(0 2px 2px rgba(15, 26, 42, 0.25)); }
-/* The reel: road photographs from the sister site between two lane lines, on the ink ground. */
-html[data-revamp] .rv-reel { overflow: hidden; padding: 40px 0 44px; background: var(--color-ink); }
-html[data-revamp] .rv-road { position: relative; height: 4px; margin: 52px 0 28px; }
-html[data-revamp] .rv-road:last-child { margin: 28px 0 0; }
-html[data-revamp] .rv-lane { position: absolute; inset: 0 -240px 0 0; background: repeating-linear-gradient(90deg, var(--color-amber-soft) 0 36px, transparent 36px 60px); will-change: transform; }
-html[data-revamp] .rv-road-truck { position: absolute; left: 4%; bottom: 6px; width: 112px; height: auto; translate: -50% 0; will-change: transform; }
-html[data-revamp] .rv-reel-row { display: flex; gap: 16px; width: max-content; margin: 0; padding: 8px 0; list-style: none; will-change: transform; }
-html[data-revamp] .rv-reel-row li { flex: none; width: clamp(15rem, 26vw, 30rem); aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--color-navy); }
-html[data-revamp] .rv-reel-row img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 900ms var(--ease-calm); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { html[data-revamp] .rv-reel-row li:hover img { scale: 1.05; } }
-@media (max-width: 640px) { html[data-revamp] .rv-reel { padding: 24px 0 28px; } html[data-revamp] .rv-reel-row { gap: 12px; padding: 6px 0; } html[data-revamp] .rv-road-truck { width: 84px; } }
 @media (prefers-reduced-motion: no-preference) {
   html[data-revamp] .rv-sweep { position: fixed; inset: 0 0 auto 0; z-index: 61; height: 4px; background: var(--color-navy); transform-origin: 0 50%; pointer-events: none; animation: rv-sweep 750ms cubic-bezier(.2, .7, .1, 1) both; }
   @keyframes rv-sweep { 0% { transform: scaleX(0); opacity: 1; } 66% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
@@ -388,7 +377,7 @@ html[data-revamp] .how-home .how-game .game-line { margin-left: auto; margin-rig
       drawing inside a tile stands 28 px forward of its card. Mouse only.
    b. The first screen has layers: as it is scrolled away its words rise faster than the photograph and fade, and the
       Audit card rises a little. The photograph itself is not moved, so its traffic stays on its road.
-   c. The big number drifts against its line, and the two rows of the reel lean away from each other (3 degrees).
+   c. The big number drifts against its line.
    The turn uses transform, the lift of section 11 uses translate, and the layers use translate and opacity, so none of
    them overwrites another. */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
@@ -407,9 +396,4 @@ html[data-revamp] .how-home .how-game .game-line { margin-left: auto; margin-rig
     html[data-revamp] .proof-words .big { animation: rv-layer-big linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
     @keyframes rv-layer-big { from { translate: 0 20px; } to { translate: 0 -20px; } }
   }
-}
-@media (prefers-reduced-motion: no-preference) and (min-width: 641px) {
-  html[data-revamp] .rv-reel { perspective: 1400px; }
-  html[data-revamp] .rv-reel-row:nth-of-type(1) { rotate: x 3deg; transform-origin: 50% 100%; }
-  html[data-revamp] .rv-reel-row:nth-of-type(2) { rotate: x -3deg; transform-origin: 50% 0%; }
 }

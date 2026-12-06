@@ -76,11 +76,10 @@
    follows the scroll with a little give. 2. A round button, shown after 900 px, brings him back to the top.
    3. A line sweeps across once when the page opens. 4. A big number ("18 years") counts up once when it is seen.
    5. The line of seven days fills, and a small truck travels the road of fleet sizes, as each is scrolled through.
-   6. On the home page, a reel of road photographs (photos/reel/, from the sister site) slides as it is scrolled past.
-   7. A mouse wheel moves the page in an eased glide.
+   6. A mouse wheel moves the page in an eased glide.
    With less motion asked: no sweep, no counting, no give; the line and the button still work, the button jumps.
    What it reads: how far the page is scrolled, and where the two drawings sit while they are on screen.
-   What it writes: its own elements (.rv-progress, .rv-top, .rv-sweep, .rv-tl-fill, .rv-marker, .rv-reel), the class "rv-on",
+   What it writes: its own elements (.rv-progress, .rv-top, .rv-sweep, .rv-tl-fill, .rv-marker), the class "rv-on",
    and the digits of .big while it counts. It keeps nothing and sends nothing. */
 (function () {
   "use strict";
@@ -105,43 +104,11 @@
 
   /* The drawings that follow the scroll. Each tracker is measured only while it is on screen. */
   var trackers = [];
-  function track(node, paint, pass) { var t = { node: node, paint: paint, pass: !!pass, on: false, cur: -1 }; trackers.push(t); return t; }
-  /* The two small trucks, drawn here in the site's colours: one seen from the side, one from above. */
-  var SIDE = '<rect x="2" y="6" width="74" height="26" rx="2" fill="#F5F6F3" stroke="#0F1A2A" stroke-width="2.5"/><rect x="10" y="14" width="40" height="3" fill="#F6CB15"/>' +
-    '<path d="M78 14h20l12 12v6H78z" fill="#F6CB15" stroke="#0F1A2A" stroke-width="2.5" stroke-linejoin="round"/><path d="M96 16l9 9h-9z" fill="#0F1A2A"/>' +
-    '<g fill="#2A3B55" stroke="#F5F6F3" stroke-width="2"><circle cx="18" cy="35" r="5.5"/><circle cx="32" cy="35" r="5.5"/><circle cx="88" cy="35" r="5.5"/><circle cx="104" cy="35" r="5.5"/></g>';
+  function track(node, paint) { var t = { node: node, paint: paint, on: false, cur: -1 }; trackers.push(t); return t; }
+  /* The small truck, drawn here in the site's colours, seen from above. */
   var ABOVE = '<rect x="-16" y="-25" width="32" height="78" rx="2" fill="#fff" stroke="#0F1A2A" stroke-width="3"/><rect x="-12" y="-19" width="24" height="3" fill="#F6CB15"/>' +
     '<rect x="-14" y="-53" width="28" height="24" rx="4" fill="#F6CB15" stroke="#0F1A2A" stroke-width="3"/><rect x="-10" y="-50" width="20" height="6" rx="1" fill="#0F1A2A"/>';
 
-  /* The reel (home page, after the 18 years): two rows of road photographs that pass each other as the page is
-     scrolled, between two lane lines; a truck drives the upper lane from one side to the other. It is decoration:
-     it has no words, and a screen reader is not told of it. */
-  var proof = document.getElementById("proof");
-  if (proof && document.querySelector(".hero:not(.hero--inner)")) {
-    var root = (document.querySelector('link[href$="css/revamp.css"]') || {}).href || "css/revamp.css";
-    root = root.replace(/css\/revamp\.css.*$/, "photos/reel/");
-    var ROWS = [[["road_truck", 364, 650, "50% 62%"], ["loading_dock", 480, 617, "50% 55%"], ["port", 480, 617, "50% 68%"], ["truck_profile", 800, 438, "62% 50%"]],
-                [["bridge", 480, 617, "50% 60%"], ["dock_trucks", 480, 617, "50% 62%"], ["aerial_containers", 474, 750, "50% 40%"], ["road_container", 480, 632, "50% 58%"]]];
-    var reel = el("div", "rv-reel"), html = '<div class="rv-road"><i class="rv-lane"></i><svg class="rv-road-truck" viewBox="0 0 120 44">' + SIDE + '</svg></div>';
-    ROWS.forEach(function (row) {
-      html += '<ul class="rv-reel-row">';
-      for (var n = 0; n < 3; n++) row.forEach(function (it) {
-        html += '<li><img src="' + root + it[0] + '.webp" width="' + it[1] + '" height="' + it[2] + '" alt="" loading="lazy" decoding="async" style="object-position:' + it[3] + '"></li>';
-      });
-      html += '</ul>';
-    });
-    reel.innerHTML = html + '<div class="rv-road"><i class="rv-lane"></i></div>';
-    proof.parentNode.insertBefore(reel, proof.nextSibling);
-    var rows = reel.querySelectorAll(".rv-reel-row"), lanes = reel.querySelectorAll(".rv-lane"), rig = reel.querySelector(".rv-road-truck");
-    track(reel, function (p) {
-      if (still) return;
-      rows[0].style.transform = "translate3d(" + (2 - 20 * p).toFixed(3) + "%,0,0)";
-      rows[1].style.transform = "translate3d(" + (-18 + 20 * p).toFixed(3) + "%,0,0)";
-      lanes[0].style.transform = "translate3d(" + (-240 * p).toFixed(1) + "px,0,0)";
-      lanes[1].style.transform = "translate3d(" + (-240 + 240 * p).toFixed(1) + "px,0,0)";
-      rig.style.transform = "translate3d(" + (0.92 * p * reel.clientWidth).toFixed(1) + "px,0,0)";
-    }, true);
-  }
   [].forEach.call(document.querySelectorAll(".timeline svg"), function (svg) {
     var base = svg.querySelector("line"); if (!base) return;
     var fill = base.cloneNode(false); fill.setAttribute("class", "rv-tl-fill"); fill.removeAttribute("stroke");
@@ -198,7 +165,6 @@
       if (!t.on) return null;
       var r = t.node.getBoundingClientRect(); if (!r.height) return null;
       /* 0 when its top is 90% of the way down the screen, 1 when its middle reaches 55% */
-      if (t.pass) return clamp((vh - r.top) / (vh + r.height)); /* the reel: the whole of its way across the screen */
       return clamp((vh * 0.9 - r.top) / (vh * 0.35 + r.height / 2));
     });
     /* then write */
