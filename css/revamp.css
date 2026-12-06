@@ -152,40 +152,7 @@ html[data-revamp] .how--story .how-door:focus-visible { outline: 2px solid var(-
   }
 }
 
-/* 7. The first photograph's traffic (home page). The two nearest vehicles are small cut-outs laid over the photograph at
-   their own place; a patch of road sits behind them. Each drives on over the crest and out of sight, then the lane is
-   quiet for a while before the next one. The stage is sized and placed exactly as the photograph is (object-fit: cover),
-   with container units, so the cut-outs stay on the road at every screen size. Only transform and opacity move. */
-html[data-revamp] .rv-traffic { display: none; }
-@supports (width: 1cqw) {
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-revamp] .hero:not(.hero--inner) .hero-frame { position: relative; container-type: size; }
-    html[data-revamp] .rv-traffic { display: block; position: absolute; inset: 0; pointer-events: none; animation: rv-kenburns 20s ease-in-out infinite alternate; will-change: scale, transform; }
-    html[data-revamp] .rv-stage {
-      --rv-w: max(100cqw, 100cqh * 1600 / 1067); --rv-h: max(100cqh, 100cqw * 1067 / 1600); --rv-ox: 0.5; --rv-oy: 0.42;
-      position: absolute; width: var(--rv-w); height: var(--rv-h);
-      left: calc((100cqw - var(--rv-w)) * var(--rv-ox)); top: calc((100cqh - var(--rv-h)) * var(--rv-oy));
-    }
-    html[data-revamp] .rv-patch, html[data-revamp] .rv-lane, html[data-revamp] .rv-car { position: absolute; display: block; background-size: 100% 100%; background-repeat: no-repeat; }
-    /* places are the photograph's own pixels, as a share of 1600 by 1067 */
-    html[data-revamp] .rv-patch { left: 46.25%; top: 60.9185%; width: 7.75%; height: 4.4986%; background-image: url("../photos/fx/hero_road_patch.webp"); }
-    html[data-revamp] .rv-lane { overflow: hidden; }
-    html[data-revamp] .rv-lane-suv { left: 46.5625%; top: 61.3871%; width: 2.8125%; height: 3.4677%; }
-    html[data-revamp] .rv-lane-pickup { left: 50.5%; top: 61.2933%; width: 3.0625%; height: 3.5614%; }
-    html[data-revamp] .rv-car { left: 0; top: 0; width: 100%; transform-origin: 50% 100%; opacity: 0; animation: rv-drive 18s cubic-bezier(0.45, 0, 0.75, 0.7) infinite both; will-change: transform, opacity; }
-    html[data-revamp] .rv-lane-suv .rv-car { height: 110.81%; background-image: url("../photos/fx/hero_car_suv.webp"); animation-duration: 23s; animation-delay: 2.5s; }
-    html[data-revamp] .rv-lane-pickup .rv-car { height: 110.53%; background-image: url("../photos/fx/hero_car_pickup.webp"); animation-delay: 0.4s; }
-    @keyframes rv-drive {
-      0% { opacity: 0; transform: translateY(0) scale(1); }
-      5% { opacity: 1; transform: translateY(0) scale(1); }
-      64%, 100% { opacity: 1; transform: translateY(102%) scale(0.84); }
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (max-width: 600px) { html[data-revamp] .rv-stage { --rv-ox: 0.58; --rv-oy: 0.6; } }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-    html[data-revamp] .rv-traffic { transform: rotateX(var(--rv-rx, 0deg)) rotateY(var(--rv-ry, 0deg)) scale(1.06); transition: transform 400ms var(--ease-spring); }
-  }
-}
+/* 7. (The first photograph's moving traffic was removed on December 6, 2026.) */
 
 /* 8. The Audit clocks keep their own yellow (#F6CA18), which sits with the accent, so the amber copies are no longer used. */
 
@@ -376,7 +343,7 @@ html[data-revamp] .how-home .how-game .game-line { margin-left: auto; margin-rig
    a. Cards turn toward the pointer (js/revamp.js sets the two angles, at most 6 degrees), seen from 900 px, and the
       drawing inside a tile stands 28 px forward of its card. Mouse only.
    b. The first screen has layers: as it is scrolled away its words rise faster than the photograph and fade, and the
-      Audit card rises a little. The photograph itself is not moved, so its traffic stays on its road.
+      Audit card rises a little. The photograph itself is not moved.
    c. The big number drifts against its line.
    The turn uses transform, the lift of section 11 uses translate, and the layers use translate and opacity, so none of
    them overwrites another. */
@@ -467,3 +434,11 @@ html[data-revamp] .links a::after { content: "\2192"; display: inline-block; mar
   html[data-revamp] .bar, html[data-revamp] .more > summary, html[data-revamp] .more > summary::after, html[data-revamp] .q > summary::after,
   html[data-revamp] .q, html[data-revamp] .hw-tiles svg, html[data-revamp] .links a, html[data-revamp] .links a::after { transition: none; }
 }
+
+/* 20. The small truck at the foot of the screen (December 6, 2026), after The Audit's (audit/css/layer.css and round5.css):
+   js/revamp.js makes one fixed layer with a small canvas and moves it; here it is placed. It faces the way it drives
+   (left as the page goes down), takes no taps, and sits under the round "back to top" button and the bar. */
+html[data-revamp] .rv-truck { position: fixed; left: 0; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); z-index: 15; pointer-events: none; opacity: 0; transition: opacity 0.45s ease; will-change: transform; }
+html[data-revamp] .rv-truck.show { opacity: 1; }
+html[data-revamp] .rv-truck.aside { opacity: 0; }
+html[data-revamp] .rv-truck canvas { display: block; image-rendering: pixelated; transform: scaleX(-1); filter: drop-shadow(0 2px 4px rgba(15, 26, 42, 0.3)); }

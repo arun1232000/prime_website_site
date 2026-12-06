@@ -275,3 +275,97 @@
   function mark() { var now = (window.pageYOffset || 0) > 8; if (now !== on) { on = now; root.classList.toggle("rv-scrolled", on); } }
   window.addEventListener("scroll", mark, { passive: true }); mark();
 })();
+
+/* The small truck at the foot of the screen, after The Audit's own (audit/js/truck.js), on every page of the revamp.
+   A very small red truck rides the foot of the screen once the first screen is scrolled away. Its place is tied to how
+   far down the page the reader is: it starts at the bottom right and drives left as the page goes down, and backs up
+   as the page goes up; its wheels turn with the distance and small puffs leave its stack while it moves. When the
+   scroll stops, it stops. It takes no taps, and it steps out of sight while a button or a link lies in its path or
+   the keyboard has focused something at the foot of the screen.
+   What it reads: The Audit's two pictures (audit/fx/truck.webp, four wheel frames; audit/fx/puff.webp, eight frames),
+   found from this script's own address; the scroll position; the first screen (.hero). What it writes: one fixed layer
+   (.rv-truck) with one small canvas. Different from The Audit: it is not made for a reader who asks for less motion,
+   and its run ends left of the round "back to top" button, so the two never share a corner. */
+(function () {
+  "use strict";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !document.createElement("canvas").getContext) return;
+  var me = document.querySelector('script[src*="js/revamp.js"]'); if (!me) return;
+  var fx = me.src.replace(/js\/revamp\.js.*$/, "audit/fx/");
+  var TW = 66, TH = 27, STACK_X = 42.5, STACK_Y = 1, LEFT = 44, TOP = 12, AW = TW + LEFT + 12, AH = TH + TOP;
+  var truckImg = new Image(), puffImg = new Image(), loaded = 0, hero = document.querySelector(".hero");
+  var WORDS = "main a, main button, main summary, main label, .foot a";
+  var ride, cv, g, dps = 2, cssPer = 1, worldX = 0, targetX = 0, dist = 0, puffs = [], lastSpawn = 0, running = false, lastT = 0, shown = false;
+
+  function setup() {
+    ride = document.createElement("div"); ride.className = "rv-truck"; ride.setAttribute("aria-hidden", "true");
+    cv = document.createElement("canvas"); ride.appendChild(cv); document.body.appendChild(ride);
+    g = cv.getContext("2d");
+    size(); place(true); draw();
+    window.addEventListener("scroll", function () { place(false); }, { passive: true });
+    window.addEventListener("resize", function () { size(); place(true); draw(); });
+    document.addEventListener("focusin", function (e) { var r = e.target.getBoundingClientRect ? e.target.getBoundingClientRect() : null; ride.classList.toggle("aside", !!r && r.bottom > window.innerHeight - AH * cssPer - 12); });
+    document.addEventListener("focusout", function () { ride.classList.remove("aside"); });
+  }
+  function size() {
+    var dpr = window.devicePixelRatio || 1, scale = window.innerWidth <= 1000 ? 1.5 : 2;
+    dps = Math.max(1, Math.floor(scale * dpr + 0.01)); /* whole device pixels per art pixel */
+    cssPer = dps / dpr;
+    cv.width = AW * dps; cv.height = AH * dps;
+    cv.style.width = (AW * cssPer) + "px"; cv.style.height = (AH * cssPer) + "px";
+    g.imageSmoothingEnabled = false;
+  }
+  function heroEnd() { return hero ? hero.offsetTop + hero.offsetHeight : window.innerHeight; }
+  /* how far down the page, from the end of the first screen to the end of the page, as 0 to 1 */
+  function progress() {
+    var start = heroEnd(), end = Math.max(start + 1, document.documentElement.scrollHeight - window.innerHeight);
+    return Math.min(1, Math.max(0, (window.pageYOffset - start * 0.85) / (end - start * 0.85)));
+  }
+  function past() { return window.pageYOffset > (hero ? hero.offsetTop + hero.offsetHeight * 0.85 : 0); }
+  function place(jump) {
+    var phone = window.innerWidth <= 560, left = phone ? 14 : 28, right = phone ? 76 : 96; /* the right end clears the round button */
+    var run = Math.max(0, window.innerWidth - TW * cssPer - left - right);
+    targetX = (left + (1 - progress()) * run) / cssPer;
+    if (jump) worldX = targetX;
+    var want = past() && !controlInPath();
+    if (want !== shown) { shown = want; ride.classList.toggle("show", want); }
+    if (!running) { running = true; lastT = 0; requestAnimationFrame(tick); }
+  }
+  /* is a button or a link in the truck's band, from where it stands to where it is going */
+  function controlInPath() {
+    var heads = document.querySelectorAll(WORDS), band = window.innerHeight - 6 - AH * cssPer - 10, hit = false;
+    var x0 = (Math.min(worldX, targetX) - LEFT) * cssPer - 24, x1 = (Math.max(worldX, targetX) - LEFT + AW) * cssPer + 24;
+    for (var j = 0; j < heads.length && !hit; j++) { var h = heads[j].getBoundingClientRect(); hit = h.width > 0 && h.bottom > band && h.top < window.innerHeight && h.right > x0 && h.left < x1; }
+    return hit;
+  }
+  function settle() { var want = past() && !controlInPath(); if (want !== shown) { shown = want; ride.classList.toggle("show", want); } }
+  function tick(now) {
+    var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016; lastT = now;
+    var before = worldX;
+    worldX += (targetX - worldX) * Math.min(1, dt * 9);
+    if (Math.abs(targetX - worldX) < 0.05) worldX = targetX;
+    var moved = worldX - before; dist += moved;
+    /* a puff about every four art pixels of travel, from the top of the stack */
+    if (Math.abs(dist - lastSpawn) >= 4 && shown) {
+      lastSpawn = dist;
+      var seed = puffs.length + Math.round(dist * 7);
+      puffs.push({ x: worldX + STACK_X - 6, y: STACK_Y - 9, age: 0, vx: (((seed * 37) % 9) - 4) * 0.8 - (moved > 0 ? 3 : -2), vy: -9 - (seed % 4) });
+    }
+    puffs.forEach(function (p) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; });
+    puffs = puffs.filter(function (p) { return p.age < 0.8; });
+    ride.style.transform = "translate3d(" + ((worldX - LEFT) * cssPer).toFixed(2) + "px,0,0)";
+    draw();
+    if (worldX !== targetX || puffs.length) requestAnimationFrame(tick); else { running = false; settle(); }
+  }
+  function draw() {
+    g.clearRect(0, 0, cv.width, cv.height);
+    var f = ((Math.floor(dist / 2.4) % 4) + 4) % 4;
+    g.drawImage(truckImg, f * TW, 0, TW, TH, LEFT * dps, TOP * dps, TW * dps, TH * dps);
+    puffs.forEach(function (p) {
+      var k = Math.min(7, Math.floor(p.age / 0.8 * 8)), ax = Math.round(p.x - worldX + LEFT), ay = Math.round(p.y + TOP);
+      g.drawImage(puffImg, k * 12, 0, 12, 12, ax * dps, ay * dps, 12 * dps, 12 * dps);
+    });
+  }
+  function ready() { loaded++; if (loaded === 2) setup(); }
+  truckImg.onload = ready; puffImg.onload = ready;
+  truckImg.src = fx + "truck.webp"; puffImg.src = fx + "puff.webp";
+})();
